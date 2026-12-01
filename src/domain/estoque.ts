@@ -11,6 +11,7 @@ import {
   type AlteracoesItem,
   type DadosNovoItem,
 } from './regras';
+import { aplicarImportacao, type LinhaImportacao } from './importacao';
 import type { Repositorio } from './repositorio';
 import type { Categoria, Item } from './tipos';
 
@@ -127,6 +128,15 @@ export class Estoque {
   /** Retorna quantos itens voltaram ao estoque. */
   async finalizarCompra(): Promise<number> {
     const alterados = finalizarCompra(this.estado.itens, this.agora());
+    await this.gravar(alterados);
+    return alterados.length;
+  }
+
+  /** Coloca no estoque os itens conferidos de uma nota fiscal. Retorna quantos itens mudaram. */
+  async importarNota(linhas: LinhaImportacao[]): Promise<number> {
+    const validas = linhas.filter((l) => l.nome.trim());
+    if (validas.length === 0) throw new ErroValidacao('Nenhum item para importar.');
+    const alterados = aplicarImportacao(this.estado.itens, validas, this.gerarId, this.agora());
     await this.gravar(alterados);
     return alterados.length;
   }

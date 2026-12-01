@@ -1,7 +1,19 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 
 /** Janela modal usando o <dialog> nativo (Esc fecha e o foco fica preso dentro). */
-export function Modal({ aberto, titulo, onFechar, children }: { aberto: boolean; titulo: string; onFechar: () => void; children: ReactNode }) {
+export function Modal({
+  aberto,
+  titulo,
+  onFechar,
+  children,
+  largo = false,
+}: {
+  aberto: boolean;
+  titulo: string;
+  onFechar: () => void;
+  children: ReactNode;
+  largo?: boolean;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -15,7 +27,7 @@ export function Modal({ aberto, titulo, onFechar, children }: { aberto: boolean;
       onClose={onFechar}
       onClick={(e) => e.target === ref.current && onFechar()}
       aria-label={titulo}
-      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl bg-white p-0 text-slate-900 shadow-xl dark:bg-slate-800 dark:text-slate-100"
+      className={`m-auto ${largo ? 'w-[min(56rem,calc(100vw-2rem))]' : 'w-[min(28rem,calc(100vw-2rem))]'} rounded-2xl bg-white p-0 text-slate-900 shadow-xl dark:bg-slate-800 dark:text-slate-100`}
     >
       {aberto && (
         <div className="p-5">

@@ -71,4 +71,18 @@ describe('Estoque (casos de uso)', () => {
     expect(estoque.getEstado().categorias.map((c) => c.nome)).toContain('Pet');
     expect(avisos).toBe(1);
   });
+
+  it('importar nota: itens da lista voltam ao estoque e os novos são cadastrados', async () => {
+    const { item: arroz } = await estoque.adicionar({ nome: 'Arroz', status: 'precisa_comprar' });
+    const n = await estoque.importarNota([
+      { nome: 'Arroz 5kg', quantidade: 1, unidade: 'un', categoriaId: 'alimentos', itemId: arroz.id },
+      { nome: 'Banana', quantidade: 2, unidade: 'kg', categoriaId: 'alimentos', itemId: null },
+      { nome: '  ', quantidade: 1, unidade: 'un', categoriaId: 'outros', itemId: null },
+    ]);
+    expect(n).toBe(2);
+    expect(estoque.getEstado().itens).toHaveLength(2);
+    expect(estoque.getEstado().itens.every((i) => i.status === 'em_casa')).toBe(true);
+    expect(await repo.listarItens()).toHaveLength(2);
+    await expect(estoque.importarNota([])).rejects.toThrow('Nenhum item');
+  });
 });

@@ -17,12 +17,15 @@ Outras coisas que dá para fazer:
 - Editar ou excluir um item no ícone de lápis.
 - Criar categorias novas (opção **+ Nova categoria…**).
 - Buscar pelo nome. O app sugere os itens já cadastrados enquanto você digita, para não repetir.
+- **Importar nota** (botão 🧾 no topo): o jeito mais rápido de cadastrar o que você comprou. Em vez de digitar item por item, tire uma foto da nota fiscal ou cole o texto dela. O app encontra os itens, sugere a categoria e qual item do estoque cada um atualiza, e mostra tudo para você **conferir antes de salvar**. Itens que estavam na lista de compras voltam para o estoque, e os novos são cadastrados. A foto é lida no próprio computador, sem internet e sem enviar nada para fora.
+  - Dica para colar o texto: aponte a câmera do celular para o QR code da nota. Abre a página da nota no site da Fazenda; copie a lista de itens e cole no app.
+  - A leitura da foto não é perfeita (nota amassada, apagada ou com pouca luz atrapalha). Por isso existe a tela de conferência.
 - Trocar entre tema claro e escuro no botão 🌙/☀️.
 
 **Atalhos de teclado:** `Enter` adiciona o item, `Ctrl+F` vai para a busca, `Esc` limpa a busca.
 
 > Os dados ficam guardados **só neste computador, dentro do navegador**. Se você limpar os
-> dados de navegação do site, a lista é apagada.
+> dados de navegação do site, a lista é apagada. A foto da nota é usada só para ler os itens e não fica guardada.
 
 ---
 
@@ -44,38 +47,40 @@ Outras coisas que dá para fazer:
 > Se o PowerShell disser que "a execução de scripts foi desabilitada", rode uma vez
 > `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, responda `S` e tente de novo.
 
-### 2. Baixe o projeto
+### 2. Instale o Git (só uma vez)
 
-Se você já tem a pasta do projeto no computador, pule para o passo 3.
+O Git é o programa que baixa as versões novas do app. Como o repositório é privado, ele também cuida do login no GitHub.
 
-Com o Git instalado (<https://git-scm.com>):
+1. Acesse <https://git-scm.com/download/win> e baixe o instalador (**Click here to download**).
+2. Abra o arquivo e clique em **Next** até o fim, deixando as opções padrão.
+3. **Feche e abra de novo** o PowerShell e confira:
+
+   ```powershell
+   git --version
+   ```
+
+### 3. Baixe o projeto (só uma vez)
+
+No PowerShell:
 
 ```powershell
 cd $HOME\Desktop
 git clone https://github.com/gudy1/controle-de-estoque-gudy.git
 ```
 
-Sem o Git: no GitHub, clique em **Code → Download ZIP** e extraia a pasta.
+Na primeira vez abre uma janela pedindo login no GitHub. Escolha **Sign in with your browser**, entre na sua conta e autorize. O Git guarda o login, então não pede de novo.
 
-### 3. Instale as dependências (só uma vez)
-
-No PowerShell, entre na pasta do projeto e rode:
-
-```powershell
-cd "$HOME\Desktop\controle-de-estoque-gudy"
-npm install
-```
-
-(Troque o caminho pelo lugar onde está a sua pasta. Dica: digite `cd ` e arraste a pasta para a janela do PowerShell.)
+Pronto: a pasta `controle-de-estoque-gudy` aparece na Área de Trabalho.
 
 ### 4. Abra o app
 
-```powershell
-npm start
-```
+Na pasta do projeto, dê **dois cliques em `atualizar.bat`**. Ele:
 
-O app é preparado e abre sozinho no navegador em <http://localhost:4173>.
-Para parar, volte ao PowerShell e aperte `Ctrl+C`.
+1. baixa a versão mais nova do app;
+2. instala o que precisa (`npm ci`);
+3. prepara o app e abre no navegador em <http://localhost:4173>.
+
+A janela preta precisa ficar aberta enquanto o app roda no navegador. Para parar, feche a janela (ou aperte `Ctrl+C` nela).
 
 ### 5. Instale como aplicativo (só uma vez)
 
@@ -85,22 +90,33 @@ Com o app aberto em `http://localhost:4173`:
 - **Edge:** clique em **⋯ → Aplicativos → Instalar este site como um aplicativo**.
 
 O app ganha ícone no menu Iniciar e abre em janela própria. Depois de instalado,
-**ele abre mesmo com o PowerShell fechado e sem internet**: não é preciso rodar
-`npm start` no dia a dia. Só rode de novo quando atualizar o código do app.
+**ele abre mesmo com a janela preta fechada e sem internet**: no dia a dia é só abrir
+pelo menu Iniciar. O `atualizar.bat` só é preciso para pegar uma versão nova.
 
 > Use sempre o mesmo endereço (`localhost:4173`). O navegador guarda os dados
 > por endereço, então outro endereço ou porta mostraria uma lista vazia.
 
-### Atualizar o app quando o código mudar
+### Atualizar o app
 
-```powershell
-cd "$HOME\Desktop\controle-de-estoque-gudy"
-git pull
-npm install
-npm start
-```
+1. Dê **dois cliques em `atualizar.bat`** e espere o navegador abrir.
+2. Feche a janela preta.
+3. Abra o app instalado. Ele se atualiza sozinho (se não, feche e abra de novo). Seus itens continuam lá.
 
-Abra o app instalado. Ele se atualiza sozinho (se não, feche e abra de novo). Seus dados continuam lá.
+### Já baixou pelo ZIP? Mude para o `atualizar.bat` sem perder nada
+
+Seus itens ficam guardados **no navegador** (no endereço `localhost:4173`), não na pasta do projeto.
+Por isso dá para trocar a pasta do ZIP pela pasta nova sem perder nada.
+
+1. Se o app estiver rodando no PowerShell, aperte `Ctrl+C` ou feche a janela.
+2. Faça os passos **2 (instalar o Git)** e **3 (baixar o projeto)** acima.
+3. Na pasta nova, dê dois cliques em `atualizar.bat`. O navegador abre em `localhost:4173` com os seus itens de sempre.
+4. Confira que está tudo lá e **só então** apague a pasta antiga do ZIP.
+
+> Não rode a pasta antiga e a nova ao mesmo tempo: as duas usam a porta 4173, e a segunda
+> mostra um erro dizendo que a porta está ocupada.
+
+**Sem o `atualizar.bat`:** dá para fazer o mesmo à mão no PowerShell, dentro da pasta do projeto:
+`git pull`, depois `npm ci` e `npm start`.
 
 ---
 
@@ -115,7 +131,9 @@ Abra o app instalado. Ele se atualiza sozinho (se não, feche e abra de novo). S
 
 > O modo desenvolvimento (`5173`) e o app (`4173`) têm endereços diferentes, então cada um tem os seus próprios dados.
 
-**Tecnologias:** React, Vite, TypeScript, Tailwind CSS, IndexedDB (via `idb`), `vite-plugin-pwa` e Vitest.
+**Tecnologias:** React, Vite, TypeScript, Tailwind CSS, IndexedDB (via `idb`), `vite-plugin-pwa`, Tesseract.js (leitura das fotos) e Vitest.
+
+O `vite.config.ts` copia os arquivos do Tesseract e o idioma português de `node_modules` para `public/tesseract`, então o leitor funciona offline e sem acessar sites de terceiros. A interpretação do texto da nota fica em `src/domain/importacao.ts`, com testes.
 
 ### Estrutura
 
@@ -128,12 +146,13 @@ src/
     estoque/  tela Estoque
     compras/  tela Lista de compras
     itens/    adicionar, editar, categorias e formatação
+    importar/ importar itens da nota (foto com OCR ou texto colado)
   shared/     componentes e hooks reutilizáveis
 ```
 
 - **Nova seção** (ex.: Histórico): crie uma pasta em `src/modules/` e registre o componente em `src/app/secoes.ts`. No computador ela aparece como mais uma coluna e no celular como mais uma aba.
 - **Camada de dados isolada:** as telas e regras só usam a interface `Repositorio` (`src/domain/repositorio.ts`). Para criptografar ou sincronizar no futuro, crie outra implementação e troque em `src/data/index.ts`.
-- **Segurança:** todo texto digitado é exibido como texto pelo React. O código não usa `dangerouslySetInnerHTML`.
+- **Segurança:** todo texto digitado é exibido como texto pelo React. O código não usa `dangerouslySetInnerHTML`. A foto da nota é lida na memória e não é salva.
 
 ### Publicar na internet (opcional, para depois)
 
