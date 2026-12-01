@@ -47,38 +47,40 @@ Outras coisas que dá para fazer:
 > Se o PowerShell disser que "a execução de scripts foi desabilitada", rode uma vez
 > `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, responda `S` e tente de novo.
 
-### 2. Baixe o projeto
+### 2. Instale o Git (só uma vez)
 
-Se você já tem a pasta do projeto no computador, pule para o passo 3.
+O Git é o programa que baixa as versões novas do app. Como o repositório é privado, ele também cuida do login no GitHub.
 
-Com o Git instalado (<https://git-scm.com>):
+1. Acesse <https://git-scm.com/download/win> e baixe o instalador (**Click here to download**).
+2. Abra o arquivo e clique em **Next** até o fim, deixando as opções padrão.
+3. **Feche e abra de novo** o PowerShell e confira:
+
+   ```powershell
+   git --version
+   ```
+
+### 3. Baixe o projeto (só uma vez)
+
+No PowerShell:
 
 ```powershell
 cd $HOME\Desktop
 git clone https://github.com/gudy1/controle-de-estoque-gudy.git
 ```
 
-Sem o Git: no GitHub, clique em **Code → Download ZIP** e extraia a pasta.
+Na primeira vez abre uma janela pedindo login no GitHub. Escolha **Sign in with your browser**, entre na sua conta e autorize. O Git guarda o login, então não pede de novo.
 
-### 3. Instale as dependências (só uma vez)
-
-No PowerShell, entre na pasta do projeto e rode:
-
-```powershell
-cd "$HOME\Desktop\controle-de-estoque-gudy"
-npm install
-```
-
-(Troque o caminho pelo lugar onde está a sua pasta. Dica: digite `cd ` e arraste a pasta para a janela do PowerShell.)
+Pronto: a pasta `controle-de-estoque-gudy` aparece na Área de Trabalho.
 
 ### 4. Abra o app
 
-```powershell
-npm start
-```
+Na pasta do projeto, dê **dois cliques em `atualizar.bat`**. Ele:
 
-O app é preparado e abre sozinho no navegador em <http://localhost:4173>.
-Para parar, volte ao PowerShell e aperte `Ctrl+C`.
+1. baixa a versão mais nova do app;
+2. instala o que precisa (`npm ci`);
+3. prepara o app e abre no navegador em <http://localhost:4173>.
+
+A janela preta precisa ficar aberta enquanto o app roda no navegador. Para parar, feche a janela (ou aperte `Ctrl+C` nela).
 
 ### 5. Instale como aplicativo (só uma vez)
 
@@ -88,33 +90,33 @@ Com o app aberto em `http://localhost:4173`:
 - **Edge:** clique em **⋯ → Aplicativos → Instalar este site como um aplicativo**.
 
 O app ganha ícone no menu Iniciar e abre em janela própria. Depois de instalado,
-**ele abre mesmo com o PowerShell fechado e sem internet**: não é preciso rodar
-`npm start` no dia a dia. Só rode de novo quando atualizar o código do app.
+**ele abre mesmo com a janela preta fechada e sem internet**: no dia a dia é só abrir
+pelo menu Iniciar. O `atualizar.bat` só é preciso para pegar uma versão nova.
 
 > Use sempre o mesmo endereço (`localhost:4173`). O navegador guarda os dados
 > por endereço, então outro endereço ou porta mostraria uma lista vazia.
 
-### Atualizar o app quando o código mudar
+### Atualizar o app
 
-Seus itens ficam guardados **no navegador**, não na pasta do projeto. Por isso dá para trocar a pasta inteira por uma nova sem perder nada.
+1. Dê **dois cliques em `atualizar.bat`** e espere o navegador abrir.
+2. Feche a janela preta.
+3. Abra o app instalado. Ele se atualiza sozinho (se não, feche e abra de novo). Seus itens continuam lá.
 
-**Se você baixou o ZIP:**
+### Já baixou pelo ZIP? Mude para o `atualizar.bat` sem perder nada
 
-1. Se o app estiver rodando no PowerShell, aperte `Ctrl+C` para parar.
-2. No GitHub, clique em **Code → Download ZIP** de novo e extraia a pasta nova (ela vem com o nome `controle-de-estoque-gudy-main`).
-3. Abra o PowerShell na pasta nova e rode:
+Seus itens ficam guardados **no navegador** (no endereço `localhost:4173`), não na pasta do projeto.
+Por isso dá para trocar a pasta do ZIP pela pasta nova sem perder nada.
 
-   ```powershell
-   cd "$HOME\Downloads\controle-de-estoque-gudy-main"
-   npm install
-   npm start
-   ```
+1. Se o app estiver rodando no PowerShell, aperte `Ctrl+C` ou feche a janela.
+2. Faça os passos **2 (instalar o Git)** e **3 (baixar o projeto)** acima.
+3. Na pasta nova, dê dois cliques em `atualizar.bat`. O navegador abre em `localhost:4173` com os seus itens de sempre.
+4. Confira que está tudo lá e **só então** apague a pasta antiga do ZIP.
 
-   (Troque o caminho pelo lugar onde você extraiu. Dica: digite `cd ` e arraste a pasta para a janela do PowerShell.)
-4. Abra o app instalado. Ele se atualiza sozinho (se não, feche e abra de novo). Seus itens continuam lá.
-5. Se quiser, apague a pasta antiga.
+> Não rode a pasta antiga e a nova ao mesmo tempo: as duas usam a porta 4173, e a segunda
+> mostra um erro dizendo que a porta está ocupada.
 
-**Se você usa o Git:** na pasta do projeto, rode `git pull`, depois `npm install` e `npm start`.
+**Sem o `atualizar.bat`:** dá para fazer o mesmo à mão no PowerShell, dentro da pasta do projeto:
+`git pull`, depois `npm ci` e `npm start`.
 
 ---
 
