@@ -21,7 +21,7 @@ describe('Estoque (casos de uso)', () => {
     expect(item(arroz.id).status).toBe('precisa_comprar');
 
     await estoque.alternarCarrinho(arroz.id);
-    expect(await estoque.finalizarCompra()).toBe(1);
+    expect((await estoque.finalizarCompra())?.itens).toHaveLength(1);
     expect(item(arroz.id)).toMatchObject({ status: 'em_casa', quantidade: 5, noCarrinho: false });
 
     // Gravou no repositório.
@@ -70,5 +70,68 @@ describe('Estoque (casos de uso)', () => {
     await estoque.novaCategoria('Pet');
     expect(estoque.getEstado().categorias.map((c) => c.nome)).toContain('Pet');
     expect(avisos).toBe(1);
+  });
+
+  describe('compras e notas fiscais', () => {
+    const foto = { nomeArquivo: 'nota.jpg', tipo: 'image/jpeg', dados: new ArrayBuffer(8) };
+
+    async function prepararCarrinho() {
+      const { item } = await estoque.adicionar({ nome: 'Arroz', quantidade: 5, unidade: 'kg' });
+      const { item: faltou } = await estoque.adicionar({ nome: 'Feijão', status: 'precisa_comprar' });
+      await estoque.acabou(item.id);
+      await estoque.alternarCarrinho(item.id);
+      return { item, faltou };
+    }
+
+    it('finalizar registra a compra no histórico com a nota', async () => {
+      const { item, faltou } = await prepararCarrinho();
+      const compra = await estoque.finalizarCompra({ mercado: 'Atacadão', valorTotal: 30 }, foto);
+      expect(compra).toMatchObject({ mercado: 'Atacadão', valorTotal: 30, itens: [{ nome: 'Arroz', quantidade: 5 }] });
+      expect(estoque.getEstado().compras).toHaveLength(1);
+      expect(item.id && estoque.getEstado().itens.find((i) => i.id === item.id)?.status).toBe('em_casa');
+      expect(estoque.getEstado().itens.find((i) => i.id === faltou.id)?.status).toBe('precisa_comprar');
+      expect((await estoque.obterNota(compra!.id))?.nomeArquivo).toBe('nota.jpg');
+      expect(await repo.listarCompras()).toHaveLength(1);
+    });
+
+    it('sem nada no carrinho, não registra compra', async () => {
+      expect(await estoque.finalizarCompra()).toBeNull();
+      expect(estoque.getEstado().compras).toHaveLength(0);
+    });
+
+    it('arquivo inválido não finaliza nada', async () => {
+      const { item } = await prepararCarrinho();
+      await expect(estoque.finalizarCompra({}, { ...foto, tipo: 'image/svg+xml' })).rejects.toThrow('Formato');
+      expect(estoque.getEstado().compras).toHaveLength(0);
+      expect(estoque.getEstado().itens.find((i) => i.id === item.id)?.noCarrinho).toBe(true);
+    });
+
+    it('anexar nota depois, trocar e remover apaga a nota antiga', async () => {
+      await prepararCarrinho();
+      const compra = (await estoque.finalizarCompra())!;
+      expect(compra.notaId).toBeNull();
+
+      await estoque.anexarNota(compra.id, foto);
+      const primeira = estoque.getEstado().compras[0].notaId!;
+      expect(repo.notas.has(primeira)).toBe(true);
+
+      await estoque.anexarNota(compra.id, { ...foto, nomeArquivo: 'nova.pdf', tipo: 'application/pdf' });
+      expect(repo.notas.has(primeira)).toBe(false);
+      expect((await estoque.obterNota(compra.id))?.nomeArquivo).toBe('nova.pdf');
+
+      await estoque.anexarNota(compra.id, null);
+      expect(repo.notas.size).toBe(0);
+      expect(await estoque.obterNota(compra.id)).toBeUndefined();
+    });
+
+    it('editar e excluir compra (a nota vai junto)', async () => {
+      await prepararCarrinho();
+      const compra = (await estoque.finalizarCompra({}, foto))!;
+      await estoque.editarCompra(compra.id, { mercado: 'Feira', valorTotal: 12.5 });
+      expect(estoque.getEstado().compras[0]).toMatchObject({ mercado: 'Feira', valorTotal: 12.5 });
+      await estoque.excluirCompra(compra.id);
+      expect(estoque.getEstado().compras).toHaveLength(0);
+      expect(repo.notas.size).toBe(0);
+    });
   });
 });

@@ -35,3 +35,41 @@ export const CATEGORIAS_PADRAO: Categoria[] = [
 ];
 
 export const CATEGORIA_OUTROS = 'outros';
+
+/** Um item como ele foi comprado (cópia, para o histórico não mudar se o item for editado). */
+export interface ItemComprado {
+  itemId: string;
+  nome: string;
+  categoriaId: string;
+  quantidade: number | null;
+  unidade: Unidade;
+}
+
+/** Uma compra finalizada, guardada no Histórico. */
+export interface Compra {
+  id: string;
+  data: number;
+  mercado: string;
+  /** Valor total em reais. null = não informado. */
+  valorTotal: number | null;
+  itens: ItemComprado[];
+  /** Id da nota fiscal anexada (guardada à parte, porque o arquivo pode ser grande). */
+  notaId: string | null;
+}
+
+/** Arquivo da nota fiscal (foto ou PDF). */
+export interface NotaFiscal {
+  id: string;
+  nomeArquivo: string;
+  tipo: TipoNota;
+  tamanho: number;
+  dados: ArrayBuffer;
+}
+
+/**
+ * Tipos de arquivo aceitos. Só imagens comuns e PDF: SVG e HTML ficam de fora
+ * porque podem conter scripts.
+ */
+export const TIPOS_NOTA = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'] as const;
+export type TipoNota = (typeof TIPOS_NOTA)[number];
+export const TAMANHO_MAXIMO_NOTA = 10 * 1024 * 1024;

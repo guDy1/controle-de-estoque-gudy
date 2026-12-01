@@ -11,13 +11,15 @@ import {
   type AlteracoesItem,
   type DadosNovoItem,
 } from './regras';
+import { criarCompra, criarNota, editarCompra, type ArquivoNota, type DadosCompra } from './compras';
 import type { Repositorio } from './repositorio';
-import type { Categoria, Item } from './tipos';
+import type { Categoria, Compra, Item, NotaFiscal } from './tipos';
 
 export interface Estado {
   carregado: boolean;
   itens: Item[];
   categorias: Categoria[];
+  compras: Compra[];
 }
 
 export type ResultadoAdicionar =
@@ -35,7 +37,7 @@ interface Opcoes {
  * e grava no repositório. As telas leem o estado via subscribe/getEstado.
  */
 export class Estoque {
-  private estado: Estado = { carregado: false, itens: [], categorias: [] };
+  private estado: Estado = { carregado: false, itens: [], categorias: [], compras: [] };
   private ouvintes = new Set<() => void>();
   private gerarId: () => string;
   private agora: () => number;
@@ -73,8 +75,12 @@ export class Estoque {
   }
 
   async carregar() {
-    const [itens, categorias] = await Promise.all([this.repo.listarItens(), this.repo.listarCategorias()]);
-    this.definir({ carregado: true, itens, categorias });
+    const [itens, categorias, compras] = await Promise.all([
+      this.repo.listarItens(),
+      this.repo.listarCategorias(),
+      this.repo.listarCompras(),
+    ]);
+    this.definir({ carregado: true, itens, categorias, compras });
   }
 
   async adicionar(dados: DadosNovoItem): Promise<ResultadoAdicionar> {
@@ -124,11 +130,59 @@ export class Estoque {
     await this.gravar([alternarCarrinho(this.buscar(id), this.agora())]);
   }
 
-  /** Retorna quantos itens voltaram ao estoque. */
-  async finalizarCompra(): Promise<number> {
-    const alterados = finalizarCompra(this.estado.itens, this.agora());
-    await this.gravar(alterados);
-    return alterados.length;
+  /**
+   * Finaliza a compra: os itens marcados voltam ao estoque e a compra
+   * entra no Histórico, com a nota fiscal se ela for enviada.
+   */
+  async finalizarCompra(dados: DadosCompra = {}, arquivo?: ArquivoNota): Promise<Compra | null> {
+    const agora = this.agora();
+    const comprados = this.estado.itens.filter((i) => i.status === 'precisa_comprar' && i.noCarrinho);
+    if (comprados.length === 0) return null;
+    // Valida tudo antes de mexer em qualquer coisa.
+    const nota = arquivo ? criarNota(arquivo, this.gerarId()) : null;
+    const compra = criarCompra(comprados, dados, this.gerarId(), agora, nota?.id ?? null);
+    const alterados = finalizarCompra(this.estado.itens, agora);
+
+    const porId = new Map(alterados.map((i) => [i.id, i]));
+    this.definir({
+      itens: this.estado.itens.map((i) => porId.get(i.id) ?? i),
+      compras: [...this.estado.compras, compra],
+    });
+    await this.repo.registrarCompra(compra, alterados, nota);
+    return compra;
+  }
+
+  private buscarCompra(id: string): Compra {
+    const compra = this.estado.compras.find((c) => c.id === id);
+    if (!compra) throw new ErroValidacao('Compra não encontrada.');
+    return compra;
+  }
+
+  private async gravarCompra(compra: Compra, nota: NotaFiscal | null) {
+    this.definir({ compras: this.estado.compras.map((c) => (c.id === compra.id ? compra : c)) });
+    await this.repo.salvarCompra(compra, nota);
+  }
+
+  async editarCompra(id: string, dados: DadosCompra) {
+    await this.gravarCompra(editarCompra(this.buscarCompra(id), dados), null);
+  }
+
+  /** Anexa (ou troca) a nota fiscal de uma compra. Com null, remove a nota. */
+  async anexarNota(id: string, arquivo: ArquivoNota | null) {
+    const compra = this.buscarCompra(id);
+    const nota = arquivo ? criarNota(arquivo, this.gerarId()) : null;
+    await this.gravarCompra({ ...compra, notaId: nota?.id ?? null }, nota);
+  }
+
+  async obterNota(compraId: string): Promise<NotaFiscal | undefined> {
+    const { notaId } = this.buscarCompra(compraId);
+    return notaId ? this.repo.obterNota(notaId) : undefined;
+  }
+
+  async excluirCompra(id: string) {
+    this.buscarCompra(id);
+    this.definir({ compras: this.estado.compras.filter((c) => c.id !== id) });
+    await this.repo.excluirCompra(id);
   }
 
   async novaCategoria(nome: string): Promise<Categoria> {
