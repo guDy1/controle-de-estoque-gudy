@@ -9,6 +9,14 @@ Como os números funcionam (versão `MAIOR.MENOR.CORREÇÃO`):
 - **MENOR** (ex.: 1.2.0 → 1.3.0): funcionalidade nova.
 - **MAIOR** (ex.: 1.2.0 → 2.0.0): mudança grande, que muda o jeito de usar o app.
 
+## 1.2.1 — 01/12/2026
+
+### Corrigido
+- Avisos de segurança do `npm install` e do `npm audit` (eram 7, agora 0). Eles vinham de ferramentas usadas só para montar e testar o app, e não do app que roda no navegador:
+  - `glob` antigo (usado pelo gerador do modo offline) forçado para a versão 15.
+  - Vitest (ferramenta de testes) atualizado da versão 3 para a 5.
+- O `npm install` não mostra mais o aviso "deprecated glob".
+
 ## 1.2.0 — 01/12/2026
 
 ### Adicionado
