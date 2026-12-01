@@ -1,11 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useEstado, useEstoque } from '../../app/contexto';
-import { tipoNotaValido } from '../../domain/compras';
 import { interpretarNota, sugerirCategoria, sugerirVinculo } from '../../domain/importacao';
 import { UNIDADES, type Unidade } from '../../domain/tipos';
 import { Modal } from '../../shared/ui/Modal';
 import { botaoPrimario, botaoSecundario, campo } from '../../shared/ui/estilos';
-import { lerArquivo, lerValor, valorParaTexto } from '../historico/formatar';
 import { lerQuantidade, quantidadeParaTexto } from '../itens/formatar';
 import { lerTextoDaFoto } from './ocr';
 
@@ -42,9 +40,6 @@ function Conteudo({ onFechar, onAviso }: { onFechar: () => void; onAviso: (m: st
   const [texto, setTexto] = useState('');
   const [progresso, setProgresso] = useState(0);
   const [linhas, setLinhas] = useState<Linha[]>([]);
-  const [mercado, setMercado] = useState('');
-  const [valor, setValor] = useState('');
-  const [salvarHistorico, setSalvarHistorico] = useState(true);
   const [erro, setErro] = useState('');
   const [salvando, setSalvando] = useState(false);
 
@@ -54,7 +49,6 @@ function Conteudo({ onFechar, onAviso }: { onFechar: () => void; onAviso: (m: st
   const idsCategorias = categorias.map((c) => c.id);
   const categoriasOrdenadas = [...categorias].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   const itensOrdenados = [...itens].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
-  const fotoServeDeNota = foto !== null && tipoNotaValido(foto.type);
 
   function conferir(t: string) {
     const nota = interpretarNota(t);
@@ -72,8 +66,6 @@ function Conteudo({ onFechar, onAviso }: { onFechar: () => void; onAviso: (m: st
         };
       }),
     );
-    setMercado(nota.mercado);
-    setValor(valorParaTexto(nota.valorTotal));
     setErro('');
     setEtapa('conferir');
   }
@@ -99,8 +91,6 @@ function Conteudo({ onFechar, onAviso }: { onFechar: () => void; onAviso: (m: st
   const selecionadas = linhas.filter((l) => l.incluir && l.nome.trim());
 
   async function salvar() {
-    const valorTotal = lerValor(valor);
-    if (Number.isNaN(valorTotal)) return setErro('Valor total inválido. Use números, como 152,90.');
     const convertidas = [];
     for (const l of selecionadas) {
       const q = lerQuantidade(l.quantidade);
@@ -109,9 +99,8 @@ function Conteudo({ onFechar, onAviso }: { onFechar: () => void; onAviso: (m: st
     }
     setSalvando(true);
     try {
-      const arquivo = salvarHistorico && foto && fotoServeDeNota ? await lerArquivo(foto) : undefined;
-      const r = await estoque.importarNota(convertidas, { salvarNoHistorico: salvarHistorico, mercado, valorTotal, arquivo });
-      onAviso(`${r.itens === 1 ? '1 item adicionado' : `${r.itens} itens adicionados`} ao estoque.${r.compra ? ' Compra salva no Histórico.' : ''}`);
+      const n = await estoque.importarNota(convertidas);
+      onAviso(`${n === 1 ? '1 item atualizado' : `${n} itens atualizados`} no estoque.`);
       onFechar();
     } catch (e) {
       setErro((e as Error).message);
@@ -119,7 +108,6 @@ function Conteudo({ onFechar, onAviso }: { onFechar: () => void; onAviso: (m: st
     }
   }
 
-  const rotulo = 'mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300';
   const aba = (valorModo: 'foto' | 'texto', texto: string) => (
     <button
       type="button"
@@ -207,17 +195,6 @@ function Conteudo({ onFechar, onAviso }: { onFechar: () => void; onAviso: (m: st
       <p className="text-sm text-slate-600 dark:text-slate-300">
         Confira os itens antes de salvar. Corrija nomes, desmarque o que não quer e escolha se o item já existe no estoque.
       </p>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div>
-          <label className={rotulo} htmlFor="imp-mercado">Mercado</label>
-          <input id="imp-mercado" className={`${campo} w-full`} maxLength={60} value={mercado} onChange={(e) => setMercado(e.target.value)} />
-        </div>
-        <div>
-          <label className={rotulo} htmlFor="imp-valor">Valor total (R$)</label>
-          <input id="imp-valor" className={`${campo} w-full`} inputMode="decimal" placeholder="0,00" value={valor} onChange={(e) => setValor(e.target.value)} />
-        </div>
-      </div>
-
       {linhas.length === 0 && (
         <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/50 dark:text-amber-200">
           Não reconheci itens nesse texto. Você pode adicionar as linhas à mão abaixo, ou voltar e tentar outra foto ou colar o texto.
@@ -313,14 +290,6 @@ function Conteudo({ onFechar, onAviso }: { onFechar: () => void; onAviso: (m: st
           Ler o texto de novo
         </button>
       </details>
-
-      <label className="flex items-start gap-2 text-sm">
-        <input type="checkbox" className="mt-0.5 h-4 w-4 accent-emerald-600" checked={salvarHistorico} onChange={(e) => setSalvarHistorico(e.target.checked)} />
-        <span>
-          Salvar esta compra no Histórico
-          {fotoServeDeNota && <span className="text-slate-500 dark:text-slate-400"> (a foto fica guardada como nota fiscal)</span>}
-        </span>
-      </label>
 
       {erro && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{erro}</p>}
       <div className="flex flex-wrap justify-end gap-2">

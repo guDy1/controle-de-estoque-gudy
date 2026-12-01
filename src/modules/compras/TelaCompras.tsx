@@ -1,11 +1,9 @@
-import { useState } from 'react';
 import { useEstado, useEstoque } from '../../app/contexto';
 import type { PropsSecao } from '../../app/secoes';
 import { agruparPorCategoria, contarLista, filtrarPorNome } from '../../domain/regras';
 import { botaoPrimario } from '../../shared/ui/estilos';
 import { BotaoEditar, GruposPorCategoria, Vazio } from '../../shared/ui/GruposPorCategoria';
 import { formatarQuantidade } from '../itens/formatar';
-import { FinalizarCompra } from './FinalizarCompra';
 
 /** Itens "Precisa comprar", com checkbox e o botão "Finalizar compra". */
 export function TelaCompras({ busca, onEditar, onAviso }: PropsSecao) {
@@ -15,7 +13,10 @@ export function TelaCompras({ busca, onEditar, onAviso }: PropsSecao) {
   const visiveis = filtrarPorNome(lista, busca);
   const { total, noCarrinho } = contarLista(itens);
 
-  const [finalizando, setFinalizando] = useState(false);
+  async function finalizar() {
+    const n = await estoque.finalizarCompra();
+    onAviso(n === 1 ? '1 item voltou para o estoque.' : `${n} itens voltaram para o estoque.`);
+  }
 
   return (
     <div className="space-y-4">
@@ -23,11 +24,10 @@ export function TelaCompras({ busca, onEditar, onAviso }: PropsSecao) {
         <p className="text-sm text-emerald-900 dark:text-emerald-200" aria-live="polite">
           {total === 0 ? 'Nada para comprar' : `${noCarrinho} de ${total} no carrinho`}
         </p>
-        <button type="button" className={botaoPrimario} disabled={noCarrinho === 0} onClick={() => setFinalizando(true)}>
+        <button type="button" className={botaoPrimario} disabled={noCarrinho === 0} onClick={() => void finalizar()}>
           Finalizar compra
         </button>
       </div>
-      <FinalizarCompra aberto={finalizando} onFechar={() => setFinalizando(false)} onAviso={onAviso} />
 
       {lista.length === 0 ? (
         <Vazio>Tudo em casa! Quando algo acabar, clique em "Acabou" no estoque.</Vazio>

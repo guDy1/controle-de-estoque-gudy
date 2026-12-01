@@ -40,8 +40,6 @@ describe('interpretarNota', () => {
       { nome: 'Banana Prata', quantidade: 1.25, unidade: 'kg', valor: 7.49 },
       { nome: 'Detergente Ype Neutro 500ml', quantidade: 3, unidade: 'un', valor: 7.47 },
     ]);
-    expect(r.valorTotal).toBe(54.84);
-    expect(r.mercado).toBe('Supermercado Bom Preco');
   });
 
   it('lê o texto copiado da consulta da nota no site da Fazenda', () => {
@@ -51,8 +49,8 @@ describe('interpretarNota', () => {
     const junta = interpretarNota(SEFAZ.replace('7891150064082)\n', '7891150064082) '));
     expect(junta.itens).toHaveLength(2);
     expect(junta.itens[1]).toMatchObject({ nome: 'Sabao Em Po Omo 1,6kg', quantidade: 1, valor: 29.9 });
-    expect(junta.valorTotal).toBe(64.88);
-    expect(junta.mercado).toBe('Atacadao');
+    // Linhas de total e pagamento não viram itens.
+    expect(junta.itens.some((i) => /pagar|total/i.test(i.nome))).toBe(false);
   });
 
   it('texto sem itens devolve lista vazia', () => {
@@ -95,7 +93,7 @@ describe('aplicarImportacao', () => {
     const naLista = marcarAcabou(criarItem({ nome: 'Arroz', quantidade: 5, unidade: 'kg' }, 'a', 1), 1);
     const emCasa = criarItem({ nome: 'Leite', quantidade: 2 }, 'l', 1);
     let n = 0;
-    const { alterados, comprados } = aplicarImportacao(
+    const alterados = aplicarImportacao(
       [naLista, emCasa],
       [
         { nome: 'Arroz Tio Joao 5kg', quantidade: 1, unidade: 'un', categoriaId: 'alimentos', itemId: 'a' },
@@ -112,6 +110,5 @@ describe('aplicarImportacao', () => {
     expect(porId.l).toMatchObject({ status: 'em_casa', quantidade: 8 });
     expect(porId.novo1).toMatchObject({ nome: 'Banana', status: 'em_casa', quantidade: 2.25, unidade: 'kg' });
     expect(alterados).toHaveLength(3);
-    expect(comprados).toHaveLength(4);
   });
 });

@@ -3,7 +3,6 @@ import type { Estado } from '../domain/estoque';
 import type { Item } from '../domain/tipos';
 import { TelaCompras } from '../modules/compras/TelaCompras';
 import { TelaEstoque } from '../modules/estoque/TelaEstoque';
-import { TelaHistorico } from '../modules/historico/TelaHistorico';
 
 export interface PropsSecao {
   busca: string;
@@ -39,11 +38,5 @@ export const SECOES: Secao[] = [
     tituloCurto: 'Lista',
     Componente: TelaCompras,
     contador: (e) => e.itens.filter((i) => i.status === 'precisa_comprar').length,
-  },
-  {
-    id: 'historico',
-    titulo: 'Histórico',
-    Componente: TelaHistorico,
-    contador: (e) => e.compras.length,
   },
 ];

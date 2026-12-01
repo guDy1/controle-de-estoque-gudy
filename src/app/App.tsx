@@ -87,7 +87,7 @@ export function App() {
         ))}
       </nav>
 
-      <main className="mx-auto grid max-w-7xl gap-6 px-4 py-4 lg:grid-cols-2 xl:grid-cols-3">
+      <main className="mx-auto grid max-w-7xl gap-6 px-4 py-4 lg:grid-cols-2">
         {!estado.carregado ? (
           <p className="text-sm text-slate-500">Carregando…</p>
         ) : (

@@ -1,5 +1,5 @@
 import { criarItem, normalizarNome, voltarAoEstoque } from './regras';
-import type { Item, ItemComprado, Unidade } from './tipos';
+import type { Item, Unidade } from './tipos';
 
 /**
  * Lê o texto de uma nota fiscal (colado ou vindo da foto) e encontra os itens.
@@ -18,8 +18,6 @@ export interface LinhaNota {
 
 export interface NotaInterpretada {
   itens: LinhaNota[];
-  mercado: string;
-  valorTotal: number | null;
 }
 
 const UNIDADES_NOTA: Record<string, Unidade> = {
@@ -116,17 +114,7 @@ export function interpretarNota(texto: string): NotaInterpretada {
     }
   }
 
-  const total = RE_TOTAL.exec(linhas.join('\n'));
-  return { itens, mercado: acharMercado(linhas), valorTotal: total ? lerNumero(total[1]) : null };
-}
-
-/** O nome do mercado costuma ser a linha logo antes do CNPJ (ou a primeira linha). */
-function acharMercado(linhas: string[]): string {
-  const iCnpj = linhas.findIndex((l) => /cnpj/i.test(l));
-  let candidato = iCnpj > 0 ? linhas[iCnpj - 1] : iCnpj === 0 ? linhas[0].split(/cnpj/i)[0] : linhas[0] ?? '';
-  candidato = candidato.replace(/\s*(ltda|s\.?\/?a\.?|eireli|me|epp)\.?\s*$/i, '');
-  if (!/\p{L}{3,}/u.test(candidato) || /documento|danfe|nfc-?e|nota fiscal/i.test(candidato)) return '';
-  return arrumarNome(candidato).slice(0, 60);
+  return { itens };
 }
 
 /**
@@ -160,18 +148,12 @@ export interface LinhaImportacao {
 /**
  * Coloca os itens da nota no estoque. Item vinculado: volta ao estoque (ou soma
  * à quantidade se já estiver em casa). Item novo: é cadastrado em casa.
- * Retorna os itens alterados e a lista para o histórico.
+ * Retorna os itens alterados.
  */
-export function aplicarImportacao(
-  existentes: Item[],
-  linhas: LinhaImportacao[],
-  gerarId: () => string,
-  agora: number,
-): { alterados: Item[]; comprados: ItemComprado[] } {
+export function aplicarImportacao(existentes: Item[], linhas: LinhaImportacao[], gerarId: () => string, agora: number): Item[] {
   const atuais = new Map(existentes.map((i) => [i.id, i]));
   const porNome = new Map(existentes.map((i) => [normalizarNome(i.nome), i.id]));
   const alterados = new Map<string, Item>();
-  const comprados: ItemComprado[] = [];
 
   for (const linha of linhas) {
     const idVinculado = linha.itemId ?? porNome.get(normalizarNome(linha.nome)) ?? null;
@@ -193,9 +175,8 @@ export function aplicarImportacao(
       porNome.set(normalizarNome(item.nome), item.id);
     }
     alterados.set(item.id, item);
-    comprados.push({ itemId: item.id, nome: item.nome, categoriaId: item.categoriaId, quantidade: linha.quantidade, unidade: linha.unidade });
   }
-  return { alterados: [...alterados.values()], comprados };
+  return [...alterados.values()];
 }
 
 const PALAVRAS_CATEGORIA: [string, string[]][] = [
