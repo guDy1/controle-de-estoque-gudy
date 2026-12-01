@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { criarCompra, criarNota, editarCompra, filtrarCompras, ordenarCompras, validarValor } from './compras';
+import { criarCompra, criarNota, paraItemComprado, editarCompra, filtrarCompras, ordenarCompras, validarValor } from './compras';
 import { alternarCarrinho, criarItem, ErroValidacao, marcarAcabou } from './regras';
 
-const comprado = (nome: string, q = 2) => alternarCarrinho(marcarAcabou(criarItem({ nome, quantidade: q, unidade: 'kg' }, nome, 1), 1), 1);
+const comprado = (nome: string, q = 2) => paraItemComprado(alternarCarrinho(marcarAcabou(criarItem({ nome, quantidade: q, unidade: 'kg' }, nome, 1), 1), 1));
 const arquivo = (tipo: string, bytes = 10, nomeArquivo = 'nota.jpg') => ({ nomeArquivo, tipo, dados: new ArrayBuffer(bytes) });
 
 describe('criarCompra', () => {

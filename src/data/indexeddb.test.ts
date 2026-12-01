@@ -1,6 +1,6 @@
 import { openDB } from 'idb';
 import { describe, expect, it } from 'vitest';
-import { criarCompra } from '../domain/compras';
+import { criarCompra, paraItemComprado } from '../domain/compras';
 import { criarItem } from '../domain/regras';
 import { RepositorioIndexedDB } from './indexeddb';
 
@@ -27,7 +27,7 @@ describe('RepositorioIndexedDB', () => {
     const repo = new RepositorioIndexedDB('teste-' + Math.random());
     const item = criarItem({ nome: 'Arroz' }, 'a', 1);
     const dados = new Uint8Array([1, 2, 3]).buffer;
-    const compra = criarCompra([item], { mercado: 'X' }, 'c1', 5, 'n1');
+    const compra = criarCompra([paraItemComprado(item)], { mercado: 'X' }, 'c1', 5, 'n1');
     await repo.registrarCompra(compra, [item], { id: 'n1', nomeArquivo: 'nota.png', tipo: 'image/png', tamanho: 3, dados });
 
     expect(await repo.listarCompras()).toEqual([compra]);

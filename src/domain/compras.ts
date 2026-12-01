@@ -1,5 +1,5 @@
 import { ErroValidacao, limparNome, normalizarNome } from './regras';
-import { TAMANHO_MAXIMO_NOTA, TIPOS_NOTA, type Compra, type Item, type NotaFiscal, type TipoNota } from './tipos';
+import { TAMANHO_MAXIMO_NOTA, TIPOS_NOTA, type Compra, type Item, type ItemComprado, type NotaFiscal, type TipoNota } from './tipos';
 
 /** Regras puras do Histórico de compras e das notas fiscais. */
 
@@ -20,9 +20,14 @@ export function validarValor(valor: number | null | undefined): number | null {
   return Math.round(valor * 100) / 100;
 }
 
+/** Cópia do item da lista como ele foi comprado. */
+export function paraItemComprado(i: Item): ItemComprado {
+  return { itemId: i.id, nome: i.nome, categoriaId: i.categoriaId, quantidade: i.quantidadeCompra, unidade: i.unidade };
+}
+
 /** Cria o registro da compra com uma cópia dos itens comprados. */
 export function criarCompra(
-  comprados: Item[],
+  comprados: ItemComprado[],
   dados: DadosCompra,
   id: string,
   agora: number,
@@ -33,9 +38,7 @@ export function criarCompra(
     data: agora,
     mercado: limparNome(dados.mercado ?? '').slice(0, 60),
     valorTotal: validarValor(dados.valorTotal),
-    itens: comprados
-      .map((i) => ({ itemId: i.id, nome: i.nome, categoriaId: i.categoriaId, quantidade: i.quantidadeCompra, unidade: i.unidade }))
-      .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
+    itens: [...comprados].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
     notaId,
   };
 }

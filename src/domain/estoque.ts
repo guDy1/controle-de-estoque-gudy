@@ -11,7 +11,8 @@ import {
   type AlteracoesItem,
   type DadosNovoItem,
 } from './regras';
-import { criarCompra, criarNota, editarCompra, type ArquivoNota, type DadosCompra } from './compras';
+import { criarCompra, criarNota, editarCompra, paraItemComprado, type ArquivoNota, type DadosCompra } from './compras';
+import { aplicarImportacao, type LinhaImportacao } from './importacao';
 import type { Repositorio } from './repositorio';
 import type { Categoria, Compra, Item, NotaFiscal } from './tipos';
 
@@ -140,7 +141,7 @@ export class Estoque {
     if (comprados.length === 0) return null;
     // Valida tudo antes de mexer em qualquer coisa.
     const nota = arquivo ? criarNota(arquivo, this.gerarId()) : null;
-    const compra = criarCompra(comprados, dados, this.gerarId(), agora, nota?.id ?? null);
+    const compra = criarCompra(comprados.map(paraItemComprado), dados, this.gerarId(), agora, nota?.id ?? null);
     const alterados = finalizarCompra(this.estado.itens, agora);
 
     const porId = new Map(alterados.map((i) => [i.id, i]));
@@ -150,6 +151,32 @@ export class Estoque {
     });
     await this.repo.registrarCompra(compra, alterados, nota);
     return compra;
+  }
+
+  /**
+   * Importa os itens conferidos de uma nota fiscal para o estoque.
+   * Com salvarNoHistorico, também registra a compra (e a foto como nota).
+   */
+  async importarNota(
+    linhas: LinhaImportacao[],
+    opcoes: DadosCompra & { salvarNoHistorico: boolean; arquivo?: ArquivoNota },
+  ): Promise<{ itens: number; compra: Compra | null }> {
+    const validas = linhas.filter((l) => l.nome.trim());
+    if (validas.length === 0) throw new ErroValidacao('Nenhum item para importar.');
+    const agora = this.agora();
+    const nota = opcoes.salvarNoHistorico && opcoes.arquivo ? criarNota(opcoes.arquivo, this.gerarId()) : null;
+    const { alterados, comprados } = aplicarImportacao(this.estado.itens, validas, this.gerarId, agora);
+    const compra = opcoes.salvarNoHistorico ? criarCompra(comprados, opcoes, this.gerarId(), agora, nota?.id ?? null) : null;
+
+    const porId = new Map(alterados.map((i) => [i.id, i]));
+    const novos = alterados.filter((i) => !this.estado.itens.some((e) => e.id === i.id));
+    this.definir({
+      itens: [...this.estado.itens.map((i) => porId.get(i.id) ?? i), ...novos],
+      compras: compra ? [...this.estado.compras, compra] : this.estado.compras,
+    });
+    if (compra) await this.repo.registrarCompra(compra, alterados, nota);
+    else await this.repo.salvarItens(alterados);
+    return { itens: comprados.length, compra };
   }
 
   private buscarCompra(id: string): Compra {

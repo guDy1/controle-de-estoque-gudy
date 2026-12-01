@@ -134,4 +134,32 @@ describe('Estoque (casos de uso)', () => {
       expect(repo.notas.size).toBe(0);
     });
   });
+
+  it('importar nota: atualiza o estoque e registra no histórico com a foto', async () => {
+    const { item: arroz } = await estoque.adicionar({ nome: 'Arroz', status: 'precisa_comprar' });
+    const foto = { nomeArquivo: 'cupom.jpg', tipo: 'image/jpeg', dados: new ArrayBuffer(4) };
+    const r = await estoque.importarNota(
+      [
+        { nome: 'Arroz 5kg', quantidade: 1, unidade: 'un', categoriaId: 'alimentos', itemId: arroz.id },
+        { nome: 'Banana', quantidade: 2, unidade: 'kg', categoriaId: 'alimentos', itemId: null },
+        { nome: '  ', quantidade: 1, unidade: 'un', categoriaId: 'outros', itemId: null },
+      ],
+      { salvarNoHistorico: true, mercado: 'Feira', valorTotal: 40, arquivo: foto },
+    );
+    expect(r.itens).toBe(2);
+    expect(estoque.getEstado().itens.every((i) => i.status === 'em_casa')).toBe(true);
+    expect(estoque.getEstado().itens).toHaveLength(2);
+    expect(r.compra).toMatchObject({ mercado: 'Feira', valorTotal: 40 });
+    expect((await estoque.obterNota(r.compra!.id))?.nomeArquivo).toBe('cupom.jpg');
+    expect(await repo.listarItens()).toHaveLength(2);
+  });
+
+  it('importar nota sem histórico só mexe no estoque', async () => {
+    const r = await estoque.importarNota([{ nome: 'Sal', quantidade: 1, unidade: 'un', categoriaId: 'alimentos', itemId: null }], {
+      salvarNoHistorico: false,
+    });
+    expect(r.compra).toBeNull();
+    expect(estoque.getEstado().compras).toHaveLength(0);
+    await expect(estoque.importarNota([], { salvarNoHistorico: false })).rejects.toThrow('Nenhum item');
+  });
 });
