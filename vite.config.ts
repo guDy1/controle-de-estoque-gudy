@@ -3,6 +3,20 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
+
+// Leitor de notas (OCR): copia os arquivos do Tesseract para public/tesseract,
+// para o app não depender de internet nem de sites de terceiros.
+const ARQUIVOS_OCR: [string, string][] = [
+  ['node_modules/tesseract.js/dist/worker.min.js', 'worker.min.js'],
+  ['node_modules/tesseract.js-core/tesseract-core-simd-lstm.wasm.js', 'tesseract-core-simd-lstm.wasm.js'],
+  ['node_modules/tesseract.js-core/tesseract-core-lstm.wasm.js', 'tesseract-core-lstm.wasm.js'],
+  ['node_modules/@tesseract.js-data/por/4.0.0_best_int/por.traineddata.gz', 'por.traineddata.gz'],
+];
+mkdirSync('public/tesseract', { recursive: true });
+for (const [origem, destino] of ARQUIVOS_OCR) {
+  if (!existsSync(`public/tesseract/${destino}`)) copyFileSync(origem, `public/tesseract/${destino}`);
+}
 
 export default defineConfig({
   // Portas fixas: os dados ficam guardados por endereço (ex.: localhost:4173),
@@ -14,6 +28,13 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      workbox: {
+        // Guarda também o leitor de notas, para funcionar offline (~6 MB).
+        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}', 'tesseract/*.gz'],
+        // A versão sem SIMD só é usada em navegadores antigos; não precisa ir para o cache.
+        globIgnores: ['tesseract/tesseract-core-lstm.wasm.js'],
+        maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
+      },
       includeAssets: ['icon.svg'],
       manifest: {
         name: 'Estoque da Casa',

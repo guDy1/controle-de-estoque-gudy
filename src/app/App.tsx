@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import type { Item } from '../domain/tipos';
 import { EditarItem } from '../modules/itens/EditarItem';
+import { ImportarNota } from '../modules/importar/ImportarNota';
 import { FormularioAdicionar } from '../modules/itens/FormularioAdicionar';
 import { useAtalho } from '../shared/hooks/useAtalho';
 import { campo } from '../shared/ui/estilos';
@@ -16,6 +17,7 @@ export function App() {
   const [busca, setBusca] = useState('');
   const [editando, setEditando] = useState<Item | null>(null);
   const [abaAtiva, setAbaAtiva] = useState(SECOES[0].id);
+  const [importando, setImportando] = useState(false);
   const refBusca = useRef<HTMLInputElement>(null);
 
   useAtalho('f', () => {
@@ -45,6 +47,15 @@ export function App() {
                 Ctrl+F
               </kbd>
             </div>
+            <button
+              type="button"
+              onClick={() => setImportando(true)}
+              aria-label="Importar nota fiscal"
+              title="Importar itens de uma nota fiscal"
+              className="ml-auto shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium hover:bg-slate-100 sm:ml-0 dark:border-slate-600 dark:hover:bg-slate-800"
+            >
+              🧾 <span className="hidden sm:inline">Importar nota</span><span className="sm:hidden">Nota</span>
+            </button>
             <button
               type="button"
               onClick={alternar}
@@ -81,7 +92,7 @@ export function App() {
           <p className="text-sm text-slate-500">Carregando…</p>
         ) : (
           SECOES.map(({ id, titulo, Componente, contador }) => (
-            <section key={id} aria-labelledby={`titulo-${id}`} className={abaAtiva === id ? '' : 'hidden lg:block'}>
+            <section key={id} aria-labelledby={`titulo-${id}`} className={`min-w-0 ${abaAtiva === id ? '' : 'hidden lg:block'}`}>
               <h2 id={`titulo-${id}`} className="mb-3 hidden text-xl font-semibold lg:block">
                 {titulo}
                 {contador && (
@@ -96,6 +107,7 @@ export function App() {
         )}
       </main>
 
+      <ImportarNota aberto={importando} onFechar={() => setImportando(false)} onAviso={mostrar} />
       <EditarItem item={editando} onFechar={() => setEditando(null)} onAviso={mostrar} />
 
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4">

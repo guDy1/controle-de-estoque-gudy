@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aplicarImportacao, arrumarNome, interpretarNota, lerNumero, sugerirVinculo } from './importacao';
+import { aplicarImportacao, arrumarNome, interpretarNota, lerNumero, sugerirCategoria, sugerirVinculo } from './importacao';
 import { criarItem, marcarAcabou } from './regras';
 
 const CUPOM = `
@@ -66,6 +66,15 @@ describe('ajudantes', () => {
     expect(lerNumero('1.234,56')).toBe(1234.56);
     expect(lerNumero('1,250')).toBe(1.25);
     expect(lerNumero('3')).toBe(3);
+  });
+
+  it('sugere a categoria pelo nome', () => {
+    const cats = ['alimentos', 'limpeza', 'higiene', 'bebidas', 'outros'];
+    expect(sugerirCategoria('Detergente Ype Neutro', cats)).toBe('limpeza');
+    expect(sugerirCategoria('Papel Higienico Neve', cats)).toBe('higiene');
+    expect(sugerirCategoria('Suco Del Valle Uva', cats)).toBe('bebidas');
+    expect(sugerirCategoria('Arroz Tio Joao', cats)).toBe('alimentos');
+    expect(sugerirCategoria('Arroz', ['outros'])).toBe('outros');
   });
 
   it('arruma o nome', () => {

@@ -18,6 +18,9 @@ Outras coisas que dá para fazer:
 - Editar ou excluir um item no ícone de lápis.
 - Criar categorias novas (opção **+ Nova categoria…**).
 - Buscar pelo nome. O app sugere os itens já cadastrados enquanto você digita, para não repetir.
+- **Importar nota** (botão 🧾 no topo): em vez de digitar, tire uma foto da nota ou cole o texto dela. O app encontra os itens, sugere a categoria e qual item do estoque cada um atualiza, e mostra tudo para você **conferir antes de salvar**. A foto é lida no próprio computador, sem internet e sem enviar nada para fora.
+  - Dica para colar o texto: aponte a câmera do celular para o QR code da nota. Abre a página da nota no site da Fazenda; copie a lista de itens e cole no app.
+  - A leitura da foto não é perfeita (nota amassada, apagada ou com pouca luz atrapalha). Por isso existe a tela de conferência.
 - No **Histórico**: ver a nota fiscal, anexar a nota depois (botão **Anexar nota**), corrigir mercado e valor (**Editar**) ou excluir uma compra. A busca também encontra compras pelo mercado ou por um item comprado.
 - Trocar entre tema claro e escuro no botão 🌙/☀️.
 
@@ -117,7 +120,9 @@ Abra o app instalado. Ele se atualiza sozinho (se não, feche e abra de novo). S
 
 > O modo desenvolvimento (`5173`) e o app (`4173`) têm endereços diferentes, então cada um tem os seus próprios dados.
 
-**Tecnologias:** React, Vite, TypeScript, Tailwind CSS, IndexedDB (via `idb`), `vite-plugin-pwa` e Vitest.
+**Tecnologias:** React, Vite, TypeScript, Tailwind CSS, IndexedDB (via `idb`), `vite-plugin-pwa`, Tesseract.js (leitura das fotos) e Vitest.
+
+O `vite.config.ts` copia os arquivos do Tesseract e o idioma português de `node_modules` para `public/tesseract`, então o leitor funciona offline e sem acessar sites de terceiros. A interpretação do texto da nota fica em `src/domain/importacao.ts`, com testes.
 
 ### Estrutura
 
@@ -131,6 +136,7 @@ src/
     compras/  tela Lista de compras
     itens/    adicionar, editar, categorias e formatação
     historico/ histórico de compras e notas fiscais
+    importar/ importar itens da nota (foto com OCR ou texto colado)
   shared/     componentes e hooks reutilizáveis
 ```
 

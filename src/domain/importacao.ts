@@ -197,3 +197,18 @@ export function aplicarImportacao(
   }
   return { alterados: [...alterados.values()], comprados };
 }
+
+const PALAVRAS_CATEGORIA: [string, string[]][] = [
+  ['limpeza', ['detergente', 'sabao', 'desinfetante', 'amaciante', 'agua sanitaria', 'alvejante', 'esponja', 'limpador', 'multiuso', 'saco de lixo', 'papel toalha', 'lustra', 'cloro', 'veja', 'omo', 'ype']],
+  ['higiene', ['sabonete', 'shampoo', 'xampu', 'condicionador', 'creme dental', 'pasta de dente', 'escova dental', 'papel higienico', 'desodorante', 'absorvente', 'fralda', 'fio dental', 'cotonete', 'barbear']],
+  ['bebidas', ['refrigerante', 'refri', 'suco', 'cerveja', 'agua mineral', 'agua com gas', 'vinho', 'energetico', 'cha gelado', 'coca', 'guarana']],
+];
+
+/** Chuta a categoria pelo nome (ex.: "Detergente Ype" → Limpeza). Na dúvida, Alimentos. */
+export function sugerirCategoria(nome: string, categoriasExistentes: string[]): string {
+  const n = ` ${normalizarNome(nome)} `;
+  for (const [id, palavras] of PALAVRAS_CATEGORIA) {
+    if (categoriasExistentes.includes(id) && palavras.some((p) => n.includes(` ${p}`))) return id;
+  }
+  return categoriasExistentes.includes('alimentos') ? 'alimentos' : 'outros';
+}
