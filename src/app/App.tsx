@@ -108,6 +108,10 @@ export function App() {
       </main>
 
       <ImportarNota aberto={importando} onFechar={() => setImportando(false)} onAviso={mostrar} />
+      <footer className="mx-auto max-w-7xl px-4 pt-2 pb-20 text-center text-xs text-slate-400 dark:text-slate-500">
+        Estoque da Casa · versão {__VERSAO__}
+      </footer>
+
       <EditarItem item={editando} onFechar={() => setEditando(null)} onAviso={mostrar} />
 
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4">

@@ -5,7 +5,14 @@ rem  Dois cliques: baixa a versao nova, instala e abre o app.
 rem  Seus itens ficam no navegador (localhost:4173) e nao sao apagados.
 rem ============================================================
 title Estoque da Casa - atualizar
-cd /d "%~dp0"
+
+rem O "git pull" pode trocar este proprio arquivo enquanto ele roda, o que
+rem confunde o Windows. Por isso ele roda uma copia na pasta temporaria.
+if /i not "%~1"=="--copia" (
+  copy /y "%~f0" "%TEMP%\estoque-da-casa-atualizar.bat" >nul
+  "%TEMP%\estoque-da-casa-atualizar.bat" --copia "%~dp0."
+)
+cd /d "%~2"
 
 where git >nul 2>nul
 if errorlevel 1 (
@@ -42,6 +49,9 @@ if errorlevel 1 (
   goto erro
 )
 
+for /f "delims=" %%v in ('node -p "require('./package.json').version"') do set VERSAO=%%v
+echo.
+echo  Versao do app: %VERSAO%
 echo.
 echo  [2/3] Instalando o que o app precisa ^(pode levar alguns minutos^)...
 call npm ci --no-audit --no-fund

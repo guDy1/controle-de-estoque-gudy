@@ -1,0 +1,42 @@
+# Histórico de versões
+
+Todas as mudanças do app, da mais nova para a mais antiga.
+A versão aparece no rodapé do app e na janela do `atualizar.bat`.
+
+Como os números funcionam (versão `MAIOR.MENOR.CORREÇÃO`):
+
+- **CORREÇÃO** (ex.: 1.2.0 → 1.2.1): conserto de problema, sem novidade.
+- **MENOR** (ex.: 1.2.0 → 1.3.0): funcionalidade nova.
+- **MAIOR** (ex.: 1.2.0 → 2.0.0): mudança grande, que muda o jeito de usar o app.
+
+## 1.2.0 — 01/12/2026
+
+### Adicionado
+- Número da versão no rodapé do app e na janela do `atualizar.bat`.
+- Este histórico de versões (`CHANGELOG.md`).
+
+### Corrigido
+- O `atualizar.bat` agora roda uma cópia de si mesmo, para não se confundir quando a atualização muda o próprio arquivo. Na primeira atualização para esta versão, se a janela mostrar algum erro estranho, é só dar dois cliques no `atualizar.bat` de novo.
+
+## 1.1.0 — 01/12/2026
+
+### Adicionado
+- **Importar nota fiscal** (botão 🧾 no topo): cadastra os itens comprados a partir de uma foto da nota (lida no próprio computador, sem internet) ou do texto colado da nota.
+- Tela de conferência antes de salvar, com sugestão de categoria e de qual item do estoque cada linha atualiza.
+- `atualizar.bat`: com dois cliques, baixa a versão nova, instala e abre o app.
+- README com o passo a passo para instalar o Git e trocar a pasta do ZIP sem perder os itens.
+
+### Mudado
+- No celular, a aba "Lista de compras" passou a se chamar "Lista".
+
+## 1.0.0 — 01/12/2026
+
+Primeira versão.
+
+### Adicionado
+- Telas **Estoque** e **Lista de compras**, lado a lado no computador e em abas no celular.
+- Botão **Acabou** (manda o item para a lista) e **Finalizar compra** (devolve os itens marcados ao estoque).
+- Adicionar, editar e excluir itens, com categoria, quantidade e unidade. Criar categorias novas.
+- Busca (Ctrl+F), sugestões enquanto digita e aviso de itens repetidos.
+- Tema claro e escuro.
+- Funciona offline e pode ser instalado como aplicativo pelo Chrome ou Edge.
