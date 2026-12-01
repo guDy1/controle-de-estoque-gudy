@@ -67,16 +67,16 @@ export function App() {
             role="tab"
             aria-selected={abaAtiva === s.id}
             onClick={() => setAbaAtiva(s.id)}
-            className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium ${
+            className={`flex-1 rounded-lg px-2 py-2 text-sm font-medium ${
               abaAtiva === s.id ? 'bg-emerald-600 text-white' : 'bg-white text-slate-600 dark:bg-slate-800 dark:text-slate-300'
             }`}
           >
-            {s.titulo} {s.contador && <span className="opacity-80">({s.contador(estado)})</span>}
+            {s.tituloCurto ?? s.titulo} {s.contador && <span className="opacity-80">({s.contador(estado)})</span>}
           </button>
         ))}
       </nav>
 
-      <main className="mx-auto grid max-w-7xl gap-6 px-4 py-4 lg:grid-cols-2">
+      <main className="mx-auto grid max-w-7xl gap-6 px-4 py-4 lg:grid-cols-2 xl:grid-cols-3">
         {!estado.carregado ? (
           <p className="text-sm text-slate-500">Carregando…</p>
         ) : (

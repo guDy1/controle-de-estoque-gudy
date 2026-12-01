@@ -10,6 +10,7 @@ Windows e continua funcionando sem internet.
 2. **Acabou:** quando um item termina, clique em **Acabou**. Ele sai do estoque e vai para a lista de compras.
 3. **Lista de compras:** no mercado, marque a caixinha de cada item que já pegou.
 4. **Finalizar compra:** os itens marcados voltam para o estoque. Os que você não achou continuam na lista.
+5. **Histórico:** ao finalizar, você pode informar o mercado e o valor total e anexar a foto ou o PDF da nota fiscal (tudo opcional). A compra fica guardada na aba **Histórico**.
 
 Outras coisas que dá para fazer:
 
@@ -17,12 +18,13 @@ Outras coisas que dá para fazer:
 - Editar ou excluir um item no ícone de lápis.
 - Criar categorias novas (opção **+ Nova categoria…**).
 - Buscar pelo nome. O app sugere os itens já cadastrados enquanto você digita, para não repetir.
+- No **Histórico**: ver a nota fiscal, anexar a nota depois (botão **Anexar nota**), corrigir mercado e valor (**Editar**) ou excluir uma compra. A busca também encontra compras pelo mercado ou por um item comprado.
 - Trocar entre tema claro e escuro no botão 🌙/☀️.
 
 **Atalhos de teclado:** `Enter` adiciona o item, `Ctrl+F` vai para a busca, `Esc` limpa a busca.
 
-> Os dados ficam guardados **só neste computador, dentro do navegador**. Se você limpar os
-> dados de navegação do site, a lista é apagada.
+> Os dados ficam guardados **só neste computador, dentro do navegador**, inclusive as fotos
+> das notas. Se você limpar os dados de navegação do site, tudo é apagado.
 
 ---
 
@@ -128,12 +130,13 @@ src/
     estoque/  tela Estoque
     compras/  tela Lista de compras
     itens/    adicionar, editar, categorias e formatação
+    historico/ histórico de compras e notas fiscais
   shared/     componentes e hooks reutilizáveis
 ```
 
 - **Nova seção** (ex.: Histórico): crie uma pasta em `src/modules/` e registre o componente em `src/app/secoes.ts`. No computador ela aparece como mais uma coluna e no celular como mais uma aba.
 - **Camada de dados isolada:** as telas e regras só usam a interface `Repositorio` (`src/domain/repositorio.ts`). Para criptografar ou sincronizar no futuro, crie outra implementação e troque em `src/data/index.ts`.
-- **Segurança:** todo texto digitado é exibido como texto pelo React. O código não usa `dangerouslySetInnerHTML`.
+- **Segurança:** todo texto digitado é exibido como texto pelo React. O código não usa `dangerouslySetInnerHTML`. As notas fiscais só aceitam JPG, PNG, WEBP, GIF e PDF (até 10 MB); SVG e HTML são recusados porque podem conter scripts.
 
 ### Publicar na internet (opcional, para depois)
 

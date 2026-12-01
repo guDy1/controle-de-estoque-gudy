@@ -3,6 +3,7 @@ import type { Estado } from '../domain/estoque';
 import type { Item } from '../domain/tipos';
 import { TelaCompras } from '../modules/compras/TelaCompras';
 import { TelaEstoque } from '../modules/estoque/TelaEstoque';
+import { TelaHistorico } from '../modules/historico/TelaHistorico';
 
 export interface PropsSecao {
   busca: string;
@@ -13,6 +14,8 @@ export interface PropsSecao {
 export interface Secao {
   id: string;
   titulo: string;
+  /** Nome menor para as abas do celular. */
+  tituloCurto?: string;
   Componente: ComponentType<PropsSecao>;
   /** Número mostrado ao lado do título (opcional). */
   contador?: (estado: Estado) => number;
@@ -33,7 +36,14 @@ export const SECOES: Secao[] = [
   {
     id: 'compras',
     titulo: 'Lista de compras',
+    tituloCurto: 'Lista',
     Componente: TelaCompras,
     contador: (e) => e.itens.filter((i) => i.status === 'precisa_comprar').length,
+  },
+  {
+    id: 'historico',
+    titulo: 'Histórico',
+    Componente: TelaHistorico,
+    contador: (e) => e.compras.length,
   },
 ];
