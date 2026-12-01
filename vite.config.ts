@@ -4,11 +4,11 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// BASE_PATH permite publicar em subpasta (ex.: GitHub Pages usa /nome-do-repo/).
-const base = process.env.BASE_PATH ?? '/';
-
 export default defineConfig({
-  base,
+  // Portas fixas: os dados ficam guardados por endereço (ex.: localhost:4173),
+  // então usar sempre a mesma porta mantém a mesma lista.
+  server: { port: 5173, strictPort: true },
+  preview: { port: 4173, strictPort: true },
   plugins: [
     react(),
     tailwindcss(),
