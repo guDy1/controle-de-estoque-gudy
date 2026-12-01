@@ -1,7 +1,7 @@
 {
   "name": "controle-de-estoque-gudy",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.2.0",
   "type": "module",
   "scripts": {
     "start": "vite build && vite preview --open",

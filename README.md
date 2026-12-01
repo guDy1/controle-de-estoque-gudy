@@ -120,6 +120,13 @@ Por isso dá para trocar a pasta do ZIP pela pasta nova sem perder nada.
 
 ---
 
+## Versões
+
+O número da versão aparece no **rodapé do app** (ex.: `versão 1.2.0`) e na janela do `atualizar.bat`.
+O que mudou em cada versão está no [CHANGELOG.md](CHANGELOG.md).
+
+---
+
 ## Para quem for mexer no código
 
 | Comando | O que faz |

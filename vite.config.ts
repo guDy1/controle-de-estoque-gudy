@@ -3,7 +3,10 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
-import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+
+// Versão do app: vem do package.json (veja CHANGELOG.md).
+const { version } = JSON.parse(readFileSync('package.json', 'utf-8')) as { version: string };
 
 // Leitor de notas (OCR): copia os arquivos do Tesseract para public/tesseract,
 // para o app não depender de internet nem de sites de terceiros.
@@ -19,6 +22,7 @@ for (const [origem, destino] of ARQUIVOS_OCR) {
 }
 
 export default defineConfig({
+  define: { __VERSAO__: JSON.stringify(version) },
   // Portas fixas: os dados ficam guardados por endereço (ex.: localhost:4173),
   // então usar sempre a mesma porta mantém a mesma lista.
   server: { port: 5173, strictPort: true },
