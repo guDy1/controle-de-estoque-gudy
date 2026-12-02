@@ -6,6 +6,7 @@ import { Modal } from '../../shared/ui/Modal';
 import { botaoPrimario, botaoSecundario, campo } from '../../shared/ui/estilos';
 import { lerQuantidade, quantidadeParaTexto } from '../itens/formatar';
 import { lerTextoDaFoto } from './ocr';
+import { lerTextoDoPdf } from './pdf';
 
 interface Linha {
   chave: number;
@@ -19,9 +20,11 @@ interface Linha {
 
 type Etapa = 'entrada' | 'lendo' | 'conferir';
 
+type Modo = 'foto' | 'pdf' | 'texto';
+
 /**
- * Importar itens de uma nota fiscal: pela foto (lida no navegador) ou colando
- * o texto. Sempre mostra uma tela de conferência antes de salvar.
+ * Importar itens de uma nota fiscal: pela foto ou pelo PDF (lidos no navegador)
+ * ou colando o texto. Sempre mostra uma tela de conferência antes de salvar.
  */
 export function ImportarNota({ aberto, onFechar, onAviso }: { aberto: boolean; onFechar: () => void; onAviso: (m: string) => void }) {
   return (
@@ -35,7 +38,8 @@ function Conteudo({ onFechar, onAviso }: { onFechar: () => void; onAviso: (m: st
   const estoque = useEstoque();
   const { itens, categorias } = useEstado();
   const [etapa, setEtapa] = useState<Etapa>('entrada');
-  const [modo, setModo] = useState<'foto' | 'texto'>('foto');
+  const [modo, setModo] = useState<Modo>('foto');
+  const [pdf, setPdf] = useState<File | null>(null);
   const [foto, setFoto] = useState<File | null>(null);
   const [texto, setTexto] = useState('');
   const [progresso, setProgresso] = useState(0);
@@ -85,6 +89,21 @@ function Conteudo({ onFechar, onAviso }: { onFechar: () => void; onAviso: (m: st
     }
   }
 
+  async function lerPdf() {
+    if (!pdf) return;
+    setEtapa('lendo');
+    setProgresso(0);
+    try {
+      const t = await lerTextoDoPdf(pdf, setProgresso);
+      setTexto(t);
+      conferir(t);
+    } catch (e) {
+      console.error(e);
+      setErro('Não consegui ler esse PDF. Confira se é o PDF da nota, ou cole o texto da nota.');
+      setEtapa('entrada');
+    }
+  }
+
   const alterar = (chave: number, mudanca: Partial<Linha>) =>
     setLinhas((ls) => ls.map((l) => (l.chave === chave ? { ...l, ...mudanca } : l)));
 
@@ -108,7 +127,7 @@ function Conteudo({ onFechar, onAviso }: { onFechar: () => void; onAviso: (m: st
     }
   }
 
-  const aba = (valorModo: 'foto' | 'texto', texto: string) => (
+  const aba = (valorModo: Modo, texto: string) => (
     <button
       type="button"
       role="tab"
@@ -125,7 +144,7 @@ function Conteudo({ onFechar, onAviso }: { onFechar: () => void; onAviso: (m: st
   if (etapa === 'lendo') {
     return (
       <div className="space-y-3 py-6 text-center" aria-live="polite">
-        <p className="text-sm">Lendo a foto… isso pode levar alguns segundos.</p>
+        <p className="text-sm">{modo === 'pdf' ? 'Lendo o PDF…' : 'Lendo a foto…'} isso pode levar alguns segundos.</p>
         <div className="mx-auto h-2 w-64 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
           <div className="h-full bg-emerald-600 transition-all" style={{ width: `${Math.round(progresso * 100)}%` }} />
         </div>
@@ -138,7 +157,8 @@ function Conteudo({ onFechar, onAviso }: { onFechar: () => void; onAviso: (m: st
     return (
       <div className="space-y-4">
         <div className="flex rounded-lg bg-slate-100 p-1 dark:bg-slate-900" role="tablist" aria-label="Como importar">
-          {aba('foto', '📷 Foto da nota')}
+          {aba('foto', '📷 Foto')}
+          {aba('pdf', '📄 PDF')}
           {aba('texto', '📋 Colar texto')}
         </div>
 
@@ -162,6 +182,25 @@ function Conteudo({ onFechar, onAviso }: { onFechar: () => void; onAviso: (m: st
               Dica: foto reta, com boa luz e a nota inteira. O leitor erra algumas letras, então você confere tudo na próxima tela.
             </p>
           </div>
+        ) : modo === 'pdf' ? (
+          <div className="space-y-3">
+            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed border-slate-300 px-3 py-6 text-sm text-slate-600 hover:border-emerald-500 dark:border-slate-600 dark:text-slate-300">
+              <input
+                type="file"
+                accept="application/pdf,.pdf"
+                className="sr-only"
+                aria-label="Escolher PDF da nota"
+                onChange={(e) => {
+                  setPdf(e.target.files?.[0] ?? null);
+                  setErro('');
+                }}
+              />
+              {pdf ? `📄 ${pdf.name} (clique para trocar)` : '📄 Escolher o arquivo PDF da nota'}
+            </label>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Dica: use o PDF que o mercado mandou por e-mail ou que você baixou do site da nota. Você confere tudo na próxima tela.
+            </p>
+          </div>
         ) : (
           <div className="space-y-2">
             <textarea
@@ -182,6 +221,8 @@ function Conteudo({ onFechar, onAviso }: { onFechar: () => void; onAviso: (m: st
           <button type="button" className={botaoSecundario} onClick={onFechar}>Cancelar</button>
           {modo === 'foto' ? (
             <button type="button" className={botaoPrimario} disabled={!foto} onClick={() => void lerFoto()}>Ler a foto</button>
+          ) : modo === 'pdf' ? (
+            <button type="button" className={botaoPrimario} disabled={!pdf} onClick={() => void lerPdf()}>Ler o PDF</button>
           ) : (
             <button type="button" className={botaoPrimario} disabled={!texto.trim()} onClick={() => conferir(texto)}>Continuar</button>
           )}
@@ -197,7 +238,7 @@ function Conteudo({ onFechar, onAviso }: { onFechar: () => void; onAviso: (m: st
       </p>
       {linhas.length === 0 && (
         <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/50 dark:text-amber-200">
-          Não reconheci itens nesse texto. Você pode adicionar as linhas à mão abaixo, ou voltar e tentar outra foto ou colar o texto.
+          Não reconheci itens nesse texto. Você pode adicionar as linhas à mão abaixo, ou voltar e tentar outra foto, o PDF ou colar o texto.
         </p>
       )}
 

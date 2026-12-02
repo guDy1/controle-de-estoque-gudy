@@ -17,7 +17,8 @@ Outras coisas que dá para fazer:
 - Editar ou excluir um item no ícone de lápis.
 - Criar categorias novas (opção **+ Nova categoria…**).
 - Buscar pelo nome. O app sugere os itens já cadastrados enquanto você digita, para não repetir.
-- **Importar nota** (botão 🧾 no topo): o jeito mais rápido de cadastrar o que você comprou. Em vez de digitar item por item, tire uma foto da nota fiscal ou cole o texto dela. O app encontra os itens, sugere a categoria e qual item do estoque cada um atualiza, e mostra tudo para você **conferir antes de salvar**. Itens que estavam na lista de compras voltam para o estoque, e os novos são cadastrados. A foto é lida no próprio computador, sem internet e sem enviar nada para fora.
+- **Importar nota** (botão 🧾 no topo): o jeito mais rápido de cadastrar o que você comprou. Em vez de digitar item por item, tire uma foto da nota fiscal, escolha o PDF da nota ou cole o texto dela. O app encontra os itens, sugere a categoria e qual item do estoque cada um atualiza, e mostra tudo para você **conferir antes de salvar**. Itens que estavam na lista de compras voltam para o estoque, e os novos são cadastrados. A foto e o PDF são lidos no próprio computador, sem internet e sem enviar nada para fora.
+  - PDF: use o arquivo que o mercado mandou por e-mail ou que você baixou do site da nota. Se o PDF for uma nota escaneada (só imagem), o app lê como se fosse uma foto.
   - Dica para colar o texto: aponte a câmera do celular para o QR code da nota. Abre a página da nota no site da Fazenda; copie a lista de itens e cole no app.
   - A leitura da foto não é perfeita (nota amassada, apagada ou com pouca luz atrapalha). Por isso existe a tela de conferência.
 - Trocar entre tema claro e escuro no botão 🌙/☀️.
@@ -138,7 +139,7 @@ O que mudou em cada versão está no [CHANGELOG.md](CHANGELOG.md).
 
 > O modo desenvolvimento (`5173`) e o app (`4173`) têm endereços diferentes, então cada um tem os seus próprios dados.
 
-**Tecnologias:** React, Vite, TypeScript, Tailwind CSS, IndexedDB (via `idb`), `vite-plugin-pwa`, Tesseract.js (leitura das fotos) e Vitest.
+**Tecnologias:** React, Vite, TypeScript, Tailwind CSS, IndexedDB (via `idb`), `vite-plugin-pwa`, Tesseract.js (leitura das fotos), PDF.js (leitura dos PDFs) e Vitest.
 
 O `vite.config.ts` copia os arquivos do Tesseract e o idioma português de `node_modules` para `public/tesseract`, então o leitor funciona offline e sem acessar sites de terceiros. A interpretação do texto da nota fica em `src/domain/importacao.ts`, com testes.
 
@@ -153,7 +154,7 @@ src/
     estoque/  tela Estoque
     compras/  tela Lista de compras
     itens/    adicionar, editar, categorias e formatação
-    importar/ importar itens da nota (foto com OCR ou texto colado)
+    importar/ importar itens da nota (foto com OCR, PDF ou texto colado)
   shared/     componentes e hooks reutilizáveis
 ```
 

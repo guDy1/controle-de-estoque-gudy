@@ -60,8 +60,14 @@ const RE_SEFAZ = new RegExp(
   String.raw`^(.+?)\s*\(\s*C[oó]d(?:igo)?\.?\s*:?\s*\w+\s*\)\s*Qtde\.?\s*:?\s*(${NUM})\s*UN\s*:?\s*(\p{L}+)\s*Vl\.?\s*Unit\.?\s*:?\s*(${NUM})\s*Vl\.?\s*Total\s*:?\s*(${NUM})`,
   'iu',
 );
-const RE_QTD_X_PRECO = new RegExp(String.raw`(${NUM})\s*(${UN})\.?\s*[xX×*]\s*(${NUM})\s+(?:R\$\s*)?(${DINHEIRO})\s*\S{0,3}\s*$`, 'iu');
-const RE_SO_QTD = new RegExp(String.raw`^\s*(${NUM})\s*(${UN})\.?\s*[xX×*]\s*(${NUM})\s+(?:R\$\s*)?(${DINHEIRO})`, 'iu');
+// O preço unitário pode vir com "R$" na frente: "2 UNID x R$ 2,19 4,38".
+const RE_QTD_X_PRECO = new RegExp(String.raw`(${NUM})\s*(${UN})\.?\s*[xX×*]\s*(?:R\$\s*)?(${NUM})\s+(?:R\$\s*)?(${DINHEIRO})\s*\S{0,3}\s*$`, 'iu');
+// Linha só com a quantidade, que pode começar pelo número do item: "001 2 UNID x R$ 2,19 4,38".
+const RE_SO_QTD = new RegExp(
+  String.raw`^\s*(?:\d{1,4}\s+)?(${NUM})\s*(${UN})\.?\s*[xX×*]\s*(?:R\$\s*)?(${NUM})\s+(?:R\$\s*)?(${DINHEIRO})`,
+  'iu',
+);
+const RE_DESCONTO_ITEM = new RegExp(String.raw`^\s*desconto\s+(?:no\s+|do\s+)?item\s*:?\s*(?:R\$\s*)?-?\s*(${DINHEIRO})`, 'iu');
 const RE_TOTAL = new RegExp(
   String.raw`(?:valor\s+(?:total|a\s+pagar)|total\s+(?:a\s+pagar|r\$|geral)|^\s*total\b)[^\d\n]*(${DINHEIRO})`,
   'imu',
@@ -89,6 +95,13 @@ export function interpretarNota(texto: string): NotaInterpretada {
     let m = RE_SEFAZ.exec(linha);
     if (m) {
       adicionar(m[1], m[2], m[3], m[5]);
+      continue;
+    }
+    // "Desconto no item: 0,60" desconta do valor do item anterior.
+    const desconto = RE_DESCONTO_ITEM.exec(linha);
+    if (desconto) {
+      const ultimo = itens[itens.length - 1];
+      if (ultimo?.valor != null) ultimo.valor = Math.round((ultimo.valor - lerNumero(desconto[1])) * 100) / 100;
       continue;
     }
     if (RE_IGNORAR.test(linha) || RE_TOTAL.test(linha)) continue;
