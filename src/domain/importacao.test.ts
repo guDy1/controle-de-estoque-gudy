@@ -31,6 +31,78 @@ Qtd. total de itens: 3
 Valor a pagar R$: 64,88
 `;
 
+
+// Nota real (Fortaleza): nome numa linha e "001 2 UNID x R$ 2,19 4,38" na seguinte.
+const NFCE_UNID = `
+ANCORA DISTRIBUIDORA DE ALIMENTOS LTDA
+CNPJ 03.879.760/0007-02
+Avenida Santos Dumont - Cocó
+60192-022 - Fortaleza - CE
+DANFE NFC-e Documento Auxiliar de Nota Fiscal de Consumidor
+Eletrônica
+NFC-e não permite aproveitamento de crédito de ICMS
+REF SAO GE CAJ
+001 2 UNID x R$ 2,19 4,38
+PAO PLUSVITA I
+002 1 UNID x R$ 16,89 16,89
+OVO REG VER GD
+003 1 UNID x R$ 9,99 9,99
+MAC ADRIA GRANO
+004 1 UNID x R$ 11,99 11,99
+LTE UHT JAGUARI
+005 2 UNID x R$ 5,89 11,78
+ENERG MONS.ABS
+006 1 UNID x R$ 10,99 10,99
+ENERG MONSMANG
+007 1 UNID x R$ 10,99 10,99
+BEB ENERG MONST
+008 1 UNID x R$ 10,99 10,99
+REFR C.COLA ZER
+009 2 UNID x R$ 2,59 5,18
+COCA COLA ZERO
+010 2 UNID x R$ 4,79 9,58
+LASANHA SEARA 4
+011 1 UNID x R$ 17,59 17,59
+Desconto no item: 0,60
+FETTUCSEARA BO
+012 1 UNID x R$ 11,69 11,69
+FETTUCSEARA BO
+013 1 UNID x R$ 11,69 11,69
+FETTUCPERD PER
+014 1 UNID x R$ 10,49 10,49
+FETTUCPERD PER
+015 1 UNID x R$ 10,49 10,49
+BEB ENERG MONST
+016 1 UNID x R$ 10,99 10,99
+QJO MUSSSANTA
+017 0.258KG x R$ 48,29 12,46
+PRESUNTO SEARA
+018 0.25KG x R$ 32,90 8,22
+REQ MARANG CREM
+019 1 UNID x R$ 15,75 15,75
+SALG CHEETREQU
+020 1 UNID x R$ 13,45 13,45
+PAO QJ GOSMIN
+021 1 UNID x R$ 20,55 20,55
+TIRASFGO AUROR
+022 1 UNID x R$ 24,45 24,45
+BISCPIRAQ MAL
+023 2 UNID x R$ 3,99 7,98
+MOLH TOMTRAD 3
+024 2 UNID x R$ 2,69 5,38
+BISCPIRAQUE LT
+025 1 UNID x R$ 3,59 3,59
+VOD SMIRNOFF IC
+026 2 UNID x R$ 5,99 11,98
+Total de itens 26
+Valor total R$ 299,51
+Desconto R$ 0,60
+Acréscimos R$ 0,00
+Valor a pagar R$ 298,91
+Forma de pagamento
+Cartão de Crédito R$ 298,91
+`;
+
 describe('interpretarNota', () => {
   it('lê o cupom impresso (item em uma linha e em duas linhas)', () => {
     const r = interpretarNota(CUPOM);
@@ -51,6 +123,22 @@ describe('interpretarNota', () => {
     expect(junta.itens[1]).toMatchObject({ nome: 'Sabao Em Po Omo 1,6kg', quantidade: 1, valor: 29.9 });
     // Linhas de total e pagamento não viram itens.
     expect(junta.itens.some((i) => /pagar|total/i.test(i.nome))).toBe(false);
+  });
+
+  it('lê a NFC-e com "UNID x R$" e número do item na linha da quantidade', () => {
+    const r = interpretarNota(NFCE_UNID);
+    expect(r.itens).toHaveLength(26);
+    expect(r.itens[0]).toEqual({ nome: 'Ref Sao Ge Caj', quantidade: 2, unidade: 'un', valor: 4.38 });
+    // "Desconto no item" desconta do item anterior.
+    expect(r.itens[10]).toEqual({ nome: 'Lasanha Seara 4', quantidade: 1, unidade: 'un', valor: 16.99 });
+    expect(r.itens[11].nome).toBe('Fettucseara Bo');
+    expect(r.itens[16]).toEqual({ nome: 'Qjo Musssanta', quantidade: 0.258, unidade: 'kg', valor: 12.46 });
+    expect(r.itens[17]).toMatchObject({ nome: 'Presunto Seara', quantidade: 0.25, unidade: 'kg' });
+    expect(r.itens[25]).toEqual({ nome: 'Vod Smirnoff Ic', quantidade: 2, unidade: 'un', valor: 11.98 });
+    // A soma bate com o valor a pagar da nota.
+    const soma = r.itens.reduce((t, i) => t + (i.valor ?? 0), 0);
+    expect(soma).toBeCloseTo(298.91, 2);
+    expect(r.itens.some((i) => /total|pagar|cart|cnpj|nfc/i.test(i.nome))).toBe(false);
   });
 
   it('texto sem itens devolve lista vazia', () => {

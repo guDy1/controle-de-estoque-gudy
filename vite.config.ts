@@ -26,6 +26,8 @@ export default defineConfig({
   // Portas fixas: os dados ficam guardados por endereço (ex.: localhost:4173),
   // então usar sempre a mesma porta mantém a mesma lista.
   server: { port: 5173, strictPort: true },
+  // Os leitores de nota (foto e PDF) são grandes, mas só carregam quando usados.
+  build: { chunkSizeWarningLimit: 1500 },
   preview: { port: 4173, strictPort: true },
   plugins: [
     react(),
@@ -33,8 +35,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       workbox: {
-        // Guarda também o leitor de notas, para funcionar offline (~6 MB).
-        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}', 'tesseract/*.gz'],
+        // Guarda também os leitores de nota (foto e PDF), para funcionar offline (~7 MB).
+        globPatterns: ['**/*.{js,mjs,css,html,svg,png,webmanifest}', 'tesseract/*.gz'],
         // A versão sem SIMD só é usada em navegadores antigos; não precisa ir para o cache.
         globIgnores: ['tesseract/tesseract-core-lstm.wasm.js'],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,

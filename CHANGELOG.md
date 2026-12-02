@@ -9,6 +9,18 @@ Como os números funcionam (versão `MAIOR.MENOR.CORREÇÃO`):
 - **MENOR** (ex.: 1.2.0 → 1.3.0): funcionalidade nova.
 - **MAIOR** (ex.: 1.2.0 → 2.0.0): mudança grande, que muda o jeito de usar o app.
 
+## 1.3.0 — 02/12/2026
+
+### Adicionado
+- **Importar nota pelo PDF**: na janela "Importar nota fiscal" (botão 🧾) há uma aba nova, **📄 PDF**. Escolha o arquivo PDF da nota e o app encontra os itens, igual à foto e ao texto colado. O PDF é lido no próprio computador, sem internet. Se o PDF for uma nota escaneada (só imagem), o app lê como se fosse uma foto.
+
+### Corrigido
+- A nota no formato "nome do produto numa linha e `001 2 UNID x R$ 2,19 4,38` na linha de baixo" (comum em NFC-e, como a do Ancora/Fortaleza) não era reconhecida e aparecia "Não reconheci itens nesse texto". Agora os itens são lidos, inclusive os de peso (`0.258KG x R$ 48,29`).
+- "Desconto no item" agora é descontado do valor do item.
+
+### Mudado
+- O `atualizar.bat` continua igual: ele já instala sozinho o leitor de PDF novo. Na primeira atualização a etapa [2/3] pode demorar um pouco mais.
+
 ## 1.2.1 — 01/12/2026
 
 ### Corrigido
