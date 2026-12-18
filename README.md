@@ -2,7 +2,10 @@
 
 App de lista de supermercado e controle de estoque para as coisas de casa.
 Funciona no navegador (Chrome ou Edge), pode ser instalado como aplicativo no
-Windows e continua funcionando sem internet.
+Windows e no celular Android, e continua funcionando sem internet.
+
+**No celular:** abra <https://gudy1.github.io/controle-de-estoque-gudy/> no Chrome
+(veja [No celular Android](#no-celular-android)).
 
 ## Como funciona
 
@@ -21,11 +24,12 @@ Outras coisas que dá para fazer:
   - PDF: use o arquivo que o mercado mandou por e-mail ou que você baixou do site da nota. Se o PDF for uma nota escaneada (só imagem), o app lê como se fosse uma foto.
   - Dica para colar o texto: aponte a câmera do celular para o QR code da nota. Abre a página da nota no site da Fazenda; copie a lista de itens e cole no app.
   - A leitura da foto não é perfeita (nota amassada, apagada ou com pouca luz atrapalha). Por isso existe a tela de conferência.
+- **Cópia de segurança** (botão 💾 no topo): salva toda a lista num arquivo e abre esse arquivo em outro aparelho. Serve para levar a lista do computador para o celular (ou o contrário) e para guardar uma cópia. Nada é apagado ao abrir a cópia: os itens se juntam aos que já estão no aparelho, e se o mesmo item estiver nos dois fica a alteração mais recente.
 - Trocar entre tema claro e escuro no botão 🌙/☀️.
 
 **Atalhos de teclado:** `Enter` adiciona o item, `Ctrl+F` vai para a busca, `Esc` limpa a busca.
 
-> Os dados ficam guardados **só neste computador, dentro do navegador**. Se você limpar os
+> Os dados ficam guardados **só no aparelho, dentro do navegador** (o computador tem a lista dele e o celular tem a dele; use o botão 💾 para passar de um para o outro). Se você limpar os
 > dados de navegação do site, a lista é apagada. A foto da nota é usada só para ler os itens e não fica guardada.
 
 ---
@@ -50,7 +54,7 @@ Outras coisas que dá para fazer:
 
 ### 2. Instale o Git (só uma vez)
 
-O Git é o programa que baixa as versões novas do app. Como o repositório é privado, ele também cuida do login no GitHub.
+O Git é o programa que baixa as versões novas do app. Ele também cuida do login no GitHub, se for preciso.
 
 1. Acesse <https://git-scm.com/download/win> e baixe o instalador (**Click here to download**).
 2. Abra o arquivo e clique em **Next** até o fim, deixando as opções padrão.
@@ -119,6 +123,45 @@ Por isso dá para trocar a pasta do ZIP pela pasta nova sem perder nada.
 **Sem o `atualizar.bat`:** dá para fazer o mesmo à mão no PowerShell, dentro da pasta do projeto:
 `git pull`, depois `npm ci` e `npm start`.
 
+## No celular Android
+
+O app fica publicado em **<https://gudy1.github.io/controle-de-estoque-gudy/>**. Não precisa instalar Node nem Git no celular.
+
+### Abrir e instalar (só uma vez)
+
+1. No celular, abra o **Chrome** e entre em <https://gudy1.github.io/controle-de-estoque-gudy/>.
+2. Toque nos **três pontinhos (⋮)** no canto de cima e depois em **Adicionar à tela inicial** → **Instalar**.
+   (Em alguns celulares aparece direto um aviso "Instalar app" na parte de baixo.)
+3. O ícone **Estoque** aparece na tela inicial. A partir daí é só tocar nele: abre em tela cheia e **funciona até sem internet** (no mercado, por exemplo).
+
+### Levar a lista do computador para o celular
+
+O celular começa com a lista vazia, porque cada aparelho guarda a sua. Para copiar:
+
+1. **No computador:** abra o app, toque em **💾** e depois em **Baixar cópia**. Um arquivo `estoque-da-casa-AAAA-MM-DD.json` vai para a pasta **Downloads**.
+2. Mande esse arquivo para você mesmo: pelo **WhatsApp** (conversa com você mesmo), por **e-mail** ou pelo **Google Drive**.
+3. **No celular:** baixe o arquivo, abra o app, toque em **💾 → Abrir arquivo de cópia** e escolha o arquivo.
+
+Para mandar do celular para o computador, faça o contrário (no celular aparece também o botão **📤 Enviar cópia**, que já abre o WhatsApp, o e-mail etc.).
+
+> As duas listas não se atualizam sozinhas uma com a outra. Uma boa forma de usar: escolha um aparelho
+> principal (por exemplo, o celular, que vai com você ao mercado) e use a cópia quando quiser passar a lista para o outro.
+
+### Atualizar no celular
+
+Não precisa fazer nada: quando sai uma versão nova, ela é publicada sozinha e o app se atualiza na próxima vez
+que você abrir com internet (se não aparecer, feche e abra de novo). A versão aparece no rodapé.
+
+### Ligar a publicação (só uma vez, feito pelo dono do repositório)
+
+1. No GitHub, abra o repositório → **Settings** → role até o fim → **Danger Zone** → **Change visibility** → **Make public**.
+   Só o código do app fica visível. **Seus itens não estão no GitHub**: eles ficam só nos seus aparelhos.
+2. Ainda em **Settings**, clique em **Pages** (menu da esquerda). Em **Source**, escolha **GitHub Actions**.
+3. Clique na aba **Actions** → **Publicar no GitHub Pages** → **Run workflow** → **Run workflow** (botão verde).
+   Em uns 2 minutos aparece um ✅ e o endereço passa a funcionar.
+
+Depois disso, toda mudança que entra no `main` é publicada sozinha.
+
 ---
 
 ## Versões
@@ -162,8 +205,6 @@ src/
 - **Camada de dados isolada:** as telas e regras só usam a interface `Repositorio` (`src/domain/repositorio.ts`). Para criptografar ou sincronizar no futuro, crie outra implementação e troque em `src/data/index.ts`.
 - **Segurança:** todo texto digitado é exibido como texto pelo React. O código não usa `dangerouslySetInnerHTML`. A foto da nota é lida na memória e não é salva.
 
-### Publicar na internet (opcional, para depois)
+### Publicação no GitHub Pages
 
-Hoje o app roda só no seu computador. Se um dia quiser abrir pelo celular, dá para
-publicar de graça (por exemplo na Vercel ou no GitHub Pages). Os dados continuariam
-separados em cada aparelho até existir sincronização.
+O arquivo `.github/workflows/pages.yml` roda os testes, gera o app com `BASE_PATH=/controle-de-estoque-gudy/` e publica a pasta `dist/` a cada push no `main`. No computador o `BASE_PATH` não é usado e o app continua em `localhost:4173/`.

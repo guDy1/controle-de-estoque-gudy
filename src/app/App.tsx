@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import type { Item } from '../domain/tipos';
 import { EditarItem } from '../modules/itens/EditarItem';
+import { CopiaSeguranca } from '../modules/backup/CopiaSeguranca';
 import { ImportarNota } from '../modules/importar/ImportarNota';
 import { FormularioAdicionar } from '../modules/itens/FormularioAdicionar';
 import { useAtalho } from '../shared/hooks/useAtalho';
@@ -18,6 +19,7 @@ export function App() {
   const [editando, setEditando] = useState<Item | null>(null);
   const [abaAtiva, setAbaAtiva] = useState(SECOES[0].id);
   const [importando, setImportando] = useState(false);
+  const [copiando, setCopiando] = useState(false);
   const refBusca = useRef<HTMLInputElement>(null);
 
   useAtalho('f', () => {
@@ -31,7 +33,7 @@ export function App() {
         <div className="mx-auto max-w-7xl space-y-3 px-4 py-3">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" className="h-8 w-8" />
-            <h1 className="text-lg font-bold whitespace-nowrap">Estoque da Casa</h1>
+            <h1 className="min-w-0 flex-1 basis-0 truncate text-lg font-bold whitespace-nowrap sm:flex-none sm:basis-auto">Estoque da Casa</h1>
             <div className="relative order-last w-full sm:order-none sm:ml-auto sm:max-w-xs">
               <input
                 ref={refBusca}
@@ -58,10 +60,19 @@ export function App() {
             </button>
             <button
               type="button"
+              onClick={() => setCopiando(true)}
+              aria-label="Cópia de segurança"
+              title="Cópia de segurança: levar a lista para outro aparelho"
+              className="shrink-0 rounded-lg p-2 text-xl leading-none hover:bg-slate-100 dark:hover:bg-slate-800"
+            >
+              <span aria-hidden="true">💾</span>
+            </button>
+            <button
+              type="button"
               onClick={alternar}
               aria-label={tema === 'escuro' ? 'Usar tema claro' : 'Usar tema escuro'}
               title={tema === 'escuro' ? 'Tema claro' : 'Tema escuro'}
-              className="ml-auto shrink-0 rounded-lg p-2 sm:ml-0 text-xl leading-none hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="shrink-0 rounded-lg p-2 text-xl leading-none hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               <span aria-hidden="true">{tema === 'escuro' ? '☀️' : '🌙'}</span>
             </button>
@@ -108,6 +119,7 @@ export function App() {
       </main>
 
       <ImportarNota aberto={importando} onFechar={() => setImportando(false)} onAviso={mostrar} />
+      <CopiaSeguranca aberto={copiando} onFechar={() => setCopiando(false)} onAviso={mostrar} />
       <footer className="mx-auto max-w-7xl px-4 pt-2 pb-20 text-center text-xs text-slate-400 dark:text-slate-500">
         Estoque da Casa · versão {__VERSAO__}
       </footer>
