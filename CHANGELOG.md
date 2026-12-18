@@ -9,6 +9,16 @@ Como os números funcionam (versão `MAIOR.MENOR.CORREÇÃO`):
 - **MENOR** (ex.: 1.2.0 → 1.3.0): funcionalidade nova.
 - **MAIOR** (ex.: 1.2.0 → 2.0.0): mudança grande, que muda o jeito de usar o app.
 
+## 1.4.0 — 17/12/2026
+
+### Adicionado
+- **Arrastar a foto ou o PDF da nota**: na janela "Importar nota fiscal" (botão 🧾), agora dá para arrastar o arquivo da pasta do Windows (por exemplo, Downloads) e soltar na caixa tracejada, em vez de clicar para procurar. A caixa fica verde enquanto você arrasta.
+- Se você soltar um PDF na aba 📷 Foto (ou uma foto na aba 📄 PDF), o app troca sozinho para a aba certa.
+
+### Corrigido
+- Soltar um arquivo fora da caixa não abre mais a foto no navegador (o que tirava você do app).
+- Arquivo que não é foto nem PDF agora mostra um aviso, em vez de não fazer nada.
+
 ## 1.3.0 — 02/12/2026
 
 ### Adicionado

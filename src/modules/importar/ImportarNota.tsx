@@ -7,6 +7,8 @@ import { botaoPrimario, botaoSecundario, campo } from '../../shared/ui/estilos';
 import { lerQuantidade, quantidadeParaTexto } from '../itens/formatar';
 import { lerTextoDaFoto } from './ocr';
 import { lerTextoDoPdf } from './pdf';
+import { AreaArquivo } from './AreaArquivo';
+import { tipoDoArquivo, type TipoArquivo } from './tipoArquivo';
 
 interface Linha {
   chave: number;
@@ -49,6 +51,19 @@ function Conteudo({ onFechar, onAviso }: { onFechar: () => void; onAviso: (m: st
 
   const urlFoto = useMemo(() => (foto ? URL.createObjectURL(foto) : null), [foto]);
   useEffect(() => () => void (urlFoto && URL.revokeObjectURL(urlFoto)), [urlFoto]);
+
+  // Com a janela aberta, soltar um arquivo fora da caixa não abre o arquivo no navegador (o que tiraria a pessoa do app).
+  useEffect(() => {
+    const bloquear = (e: DragEvent) => {
+      if (e.dataTransfer?.types.includes('Files')) e.preventDefault();
+    };
+    window.addEventListener('dragover', bloquear);
+    window.addEventListener('drop', bloquear);
+    return () => {
+      window.removeEventListener('dragover', bloquear);
+      window.removeEventListener('drop', bloquear);
+    };
+  }, []);
 
   const idsCategorias = categorias.map((c) => c.id);
   const categoriasOrdenadas = [...categorias].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
@@ -104,6 +119,16 @@ function Conteudo({ onFechar, onAviso }: { onFechar: () => void; onAviso: (m: st
     }
   }
 
+  const avisoInvalido = 'Esse arquivo não é foto nem PDF. Use uma foto (JPG, PNG) ou o PDF da nota.';
+
+  /** Recebe a foto ou o PDF (clicando ou arrastando) e vai para a aba certa. */
+  function receberArquivo(arquivo: File, tipo: TipoArquivo) {
+    if (tipo === 'pdf') setPdf(arquivo);
+    else setFoto(arquivo);
+    setModo(tipo);
+    setErro('');
+  }
+
   const alterar = (chave: number, mudanca: Partial<Linha>) =>
     setLinhas((ls) => ls.map((l) => (l.chave === chave ? { ...l, ...mudanca } : l)));
 
@@ -155,7 +180,20 @@ function Conteudo({ onFechar, onAviso }: { onFechar: () => void; onAviso: (m: st
 
   if (etapa === 'entrada') {
     return (
-      <div className="space-y-4">
+      <div
+        className="space-y-4"
+        onDragOver={(e) => {
+          if (e.dataTransfer.types.includes('Files')) e.preventDefault();
+        }}
+        onDrop={(e) => {
+          const arquivo = e.dataTransfer.files?.[0];
+          if (!arquivo) return;
+          e.preventDefault();
+          const tipo = tipoDoArquivo(arquivo);
+          if (tipo) receberArquivo(arquivo, tipo);
+          else setErro(avisoInvalido);
+        }}
+      >
         <div className="flex rounded-lg bg-slate-100 p-1 dark:bg-slate-900" role="tablist" aria-label="Como importar">
           {aba('foto', '📷 Foto')}
           {aba('pdf', '📄 PDF')}
@@ -164,19 +202,13 @@ function Conteudo({ onFechar, onAviso }: { onFechar: () => void; onAviso: (m: st
 
         {modo === 'foto' ? (
           <div className="space-y-3">
-            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed border-slate-300 px-3 py-6 text-sm text-slate-600 hover:border-emerald-500 dark:border-slate-600 dark:text-slate-300">
-              <input
-                type="file"
-                accept="image/*"
-                className="sr-only"
-                aria-label="Escolher foto da nota"
-                onChange={(e) => {
-                  setFoto(e.target.files?.[0] ?? null);
-                  setErro('');
-                }}
-              />
-              {foto ? `📷 ${foto.name} (clique para trocar)` : '📷 Escolher ou tirar foto da nota'}
-            </label>
+            <AreaArquivo
+              accept="image/*"
+              rotulo="Escolher foto da nota"
+              texto={foto ? `📷 ${foto.name} (clique ou arraste outra para trocar)` : '📷 Clique para escolher a foto da nota, ou arraste a foto para cá'}
+              onArquivo={receberArquivo}
+              onInvalido={() => setErro(avisoInvalido)}
+            />
             {urlFoto && <img src={urlFoto} alt="Foto escolhida" className="mx-auto max-h-64 rounded-lg object-contain" />}
             <p className="text-xs text-slate-500 dark:text-slate-400">
               Dica: foto reta, com boa luz e a nota inteira. O leitor erra algumas letras, então você confere tudo na próxima tela.
@@ -184,19 +216,13 @@ function Conteudo({ onFechar, onAviso }: { onFechar: () => void; onAviso: (m: st
           </div>
         ) : modo === 'pdf' ? (
           <div className="space-y-3">
-            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed border-slate-300 px-3 py-6 text-sm text-slate-600 hover:border-emerald-500 dark:border-slate-600 dark:text-slate-300">
-              <input
-                type="file"
-                accept="application/pdf,.pdf"
-                className="sr-only"
-                aria-label="Escolher PDF da nota"
-                onChange={(e) => {
-                  setPdf(e.target.files?.[0] ?? null);
-                  setErro('');
-                }}
-              />
-              {pdf ? `📄 ${pdf.name} (clique para trocar)` : '📄 Escolher o arquivo PDF da nota'}
-            </label>
+            <AreaArquivo
+              accept="application/pdf,.pdf"
+              rotulo="Escolher PDF da nota"
+              texto={pdf ? `📄 ${pdf.name} (clique ou arraste outro para trocar)` : '📄 Clique para escolher o PDF da nota, ou arraste o arquivo para cá'}
+              onArquivo={receberArquivo}
+              onInvalido={() => setErro(avisoInvalido)}
+            />
             <p className="text-xs text-slate-500 dark:text-slate-400">
               Dica: use o PDF que o mercado mandou por e-mail ou que você baixou do site da nota. Você confere tudo na próxima tela.
             </p>
