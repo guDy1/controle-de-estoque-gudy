@@ -9,6 +9,19 @@ Como os números funcionam (versão `MAIOR.MENOR.CORREÇÃO`):
 - **MENOR** (ex.: 1.2.0 → 1.3.0): funcionalidade nova.
 - **MAIOR** (ex.: 1.2.0 → 2.0.0): mudança grande, que muda o jeito de usar o app.
 
+## 1.5.0 — 18/12/2026
+
+### Adicionado
+- **App no celular Android**: o app agora é publicado em <https://gudy1.github.io/controle-de-estoque-gudy/>. Abra no Chrome do celular e toque em **⋮ → Adicionar à tela inicial**. Funciona sem internet, igual ao computador. O passo a passo está no README, na parte "No celular Android".
+- **Cópia de segurança** (botão 💾 no topo): salva toda a lista num arquivo e abre esse arquivo em outro aparelho, para levar a lista do computador para o celular (ou o contrário). Nada é apagado: os itens se juntam, e se o mesmo item estiver nos dois aparelhos fica a alteração mais recente. No celular há também o botão **📤 Enviar cópia** (WhatsApp, e-mail…).
+- **Botão de atualizar no próprio app**: quando sai uma versão nova, aparece um aviso verde "Versão nova disponível" com o botão **Atualizar agora**. No rodapé há também **Procurar atualização**, para conferir na hora. O app também procura sozinho ao abrir e a cada hora.
+- Publicação automática: toda versão nova que entra no `main` vai sozinha para o endereço do celular.
+
+### Mudado
+- O app não se atualiza mais "escondido": ele avisa e você escolhe a hora de atualizar (para não recarregar a tela no meio do uso).
+- No computador (`localhost:4173`) o `atualizar.bat` continua sendo o jeito de baixar a versão nova; depois dele o aviso aparece no app.
+- Só na primeira atualização para esta versão: se o app continuar mostrando a versão antiga no rodapé, feche todas as janelas do app e abra de novo.
+
 ## 1.4.0 — 17/12/2026
 
 ### Adicionado

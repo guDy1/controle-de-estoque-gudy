@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { registerSW } from 'virtual:pwa-register';
 import { App } from './app/App';
+import { iniciarAtualizacao } from './app/atualizacao';
 import { EstoqueProvider } from './app/contexto';
 import { criarRepositorio } from './data';
 import { Estoque } from './domain/estoque';
@@ -17,4 +17,4 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 );
 
-registerSW({ immediate: true });
+iniciarAtualizacao();

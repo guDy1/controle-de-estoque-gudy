@@ -11,6 +11,7 @@ import {
   type AlteracoesItem,
   type DadosNovoItem,
 } from './regras';
+import { gerarBackup, mesclarBackup, type Backup } from './backup';
 import { aplicarImportacao, type LinhaImportacao } from './importacao';
 import type { Repositorio } from './repositorio';
 import type { Categoria, Item } from './tipos';
@@ -139,6 +140,26 @@ export class Estoque {
     const alterados = aplicarImportacao(this.estado.itens, validas, this.gerarId, this.agora());
     await this.gravar(alterados);
     return alterados.length;
+  }
+
+  /** Cópia de tudo, para salvar num arquivo. */
+  backup(): Backup {
+    return gerarBackup(this.estado.itens, this.estado.categorias, this.agora());
+  }
+
+  /** Junta uma cópia de segurança com os dados deste aparelho. Retorna quantos itens mudaram. */
+  async restaurarBackup(backup: Backup): Promise<number> {
+    const { salvar, excluir, categoriasNovas } = mesclarBackup(this.estado.itens, this.estado.categorias, backup);
+    for (const c of categoriasNovas) await this.repo.salvarCategoria(c);
+    for (const id of excluir) await this.repo.excluirItem(id);
+    if (categoriasNovas.length || excluir.length) {
+      this.definir({
+        categorias: [...this.estado.categorias, ...categoriasNovas],
+        itens: this.estado.itens.filter((i) => !excluir.includes(i.id)),
+      });
+    }
+    await this.gravar(salvar);
+    return salvar.length;
   }
 
   async novaCategoria(nome: string): Promise<Categoria> {

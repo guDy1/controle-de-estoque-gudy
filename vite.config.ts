@@ -23,6 +23,9 @@ for (const [origem, destino] of ARQUIVOS_OCR) {
 
 export default defineConfig({
   define: { __VERSAO__: JSON.stringify(version) },
+  // No computador o app fica em localhost:4173/. No GitHub Pages (para abrir no
+  // celular) ele fica numa subpasta; o .github/workflows/pages.yml informa qual.
+  base: process.env.BASE_PATH ?? '/',
   // Portas fixas: os dados ficam guardados por endereço (ex.: localhost:4173),
   // então usar sempre a mesma porta mantém a mesma lista.
   server: { port: 5173, strictPort: true },
@@ -33,7 +36,8 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // O app avisa quando há versão nova e a pessoa toca em "Atualizar agora" (src/app/atualizacao.ts).
+      registerType: 'prompt',
       workbox: {
         // Guarda também os leitores de nota (foto e PDF), para funcionar offline (~7 MB).
         globPatterns: ['**/*.{js,mjs,css,html,svg,png,webmanifest}', 'tesseract/*.gz'],

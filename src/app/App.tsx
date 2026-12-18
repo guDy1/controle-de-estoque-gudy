@@ -1,11 +1,13 @@
 import { useRef, useState } from 'react';
 import type { Item } from '../domain/tipos';
 import { EditarItem } from '../modules/itens/EditarItem';
+import { CopiaSeguranca } from '../modules/backup/CopiaSeguranca';
 import { ImportarNota } from '../modules/importar/ImportarNota';
 import { FormularioAdicionar } from '../modules/itens/FormularioAdicionar';
 import { useAtalho } from '../shared/hooks/useAtalho';
 import { campo } from '../shared/ui/estilos';
 import { useAviso } from '../shared/ui/useAviso';
+import { atualizarAgora, procurarAtualizacao, useAtualizacao } from './atualizacao';
 import { useEstado } from './contexto';
 import { SECOES } from './secoes';
 import { useTema } from './tema';
@@ -18,7 +20,15 @@ export function App() {
   const [editando, setEditando] = useState<Item | null>(null);
   const [abaAtiva, setAbaAtiva] = useState(SECOES[0].id);
   const [importando, setImportando] = useState(false);
+  const [copiando, setCopiando] = useState(false);
   const refBusca = useRef<HTMLInputElement>(null);
+  const atualizacao = useAtualizacao();
+
+  async function procurar() {
+    if (await procurarAtualizacao()) return;
+    const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    mostrar(local ? 'Sem versão nova. No computador, rode o atualizar.bat para baixar a mais nova.' : 'Você já está na versão mais nova.');
+  }
 
   useAtalho('f', () => {
     refBusca.current?.focus();
@@ -31,7 +41,7 @@ export function App() {
         <div className="mx-auto max-w-7xl space-y-3 px-4 py-3">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" className="h-8 w-8" />
-            <h1 className="text-lg font-bold whitespace-nowrap">Estoque da Casa</h1>
+            <h1 className="min-w-0 flex-1 basis-0 truncate text-lg font-bold whitespace-nowrap sm:flex-none sm:basis-auto">Estoque da Casa</h1>
             <div className="relative order-last w-full sm:order-none sm:ml-auto sm:max-w-xs">
               <input
                 ref={refBusca}
@@ -58,10 +68,19 @@ export function App() {
             </button>
             <button
               type="button"
+              onClick={() => setCopiando(true)}
+              aria-label="Cópia de segurança"
+              title="Cópia de segurança: levar a lista para outro aparelho"
+              className="shrink-0 rounded-lg p-2 text-xl leading-none hover:bg-slate-100 dark:hover:bg-slate-800"
+            >
+              <span aria-hidden="true">💾</span>
+            </button>
+            <button
+              type="button"
               onClick={alternar}
               aria-label={tema === 'escuro' ? 'Usar tema claro' : 'Usar tema escuro'}
               title={tema === 'escuro' ? 'Tema claro' : 'Tema escuro'}
-              className="ml-auto shrink-0 rounded-lg p-2 sm:ml-0 text-xl leading-none hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="shrink-0 rounded-lg p-2 text-xl leading-none hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               <span aria-hidden="true">{tema === 'escuro' ? '☀️' : '🌙'}</span>
             </button>
@@ -108,9 +127,33 @@ export function App() {
       </main>
 
       <ImportarNota aberto={importando} onFechar={() => setImportando(false)} onAviso={mostrar} />
+      <CopiaSeguranca aberto={copiando} onFechar={() => setCopiando(false)} onAviso={mostrar} />
       <footer className="mx-auto max-w-7xl px-4 pt-2 pb-20 text-center text-xs text-slate-400 dark:text-slate-500">
-        Estoque da Casa · versão {__VERSAO__}
+        Estoque da Casa · versão {__VERSAO__} ·{' '}
+        <button
+          type="button"
+          onClick={() => void procurar()}
+          disabled={atualizacao === 'procurando'}
+          className="underline hover:text-emerald-600 disabled:no-underline"
+        >
+          {atualizacao === 'procurando' ? 'Procurando…' : 'Procurar atualização'}
+        </button>
       </footer>
+
+      {atualizacao === 'disponivel' && (
+        <div role="status" className="fixed inset-x-0 bottom-16 z-40 flex justify-center px-4">
+          <div className="flex flex-wrap items-center justify-center gap-3 rounded-xl bg-emerald-600 px-4 py-3 text-sm text-white shadow-lg">
+            <span>✨ Versão nova disponível.</span>
+            <button
+              type="button"
+              onClick={() => void atualizarAgora()}
+              className="rounded-lg bg-white px-3 py-1.5 font-semibold text-emerald-700 hover:bg-emerald-50"
+            >
+              Atualizar agora
+            </button>
+          </div>
+        </div>
+      )}
 
       <EditarItem item={editando} onFechar={() => setEditando(null)} onAviso={mostrar} />
 
