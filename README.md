@@ -105,7 +105,11 @@ pelo menu Iniciar. O `atualizar.bat` só é preciso para pegar uma versão nova.
 
 1. Dê **dois cliques em `atualizar.bat`** e espere o navegador abrir.
 2. Feche a janela preta.
-3. Abra o app instalado. Ele se atualiza sozinho (se não, feche e abra de novo). Seus itens continuam lá.
+3. Abra o app instalado. Aparece o aviso verde **"Versão nova disponível"**: clique em **Atualizar agora**. Seus itens continuam lá.
+
+> Dica: o computador também pode usar o endereço da internet (<https://gudy1.github.io/controle-de-estoque-gudy/>), igual ao celular.
+> Aí não precisa mais do `atualizar.bat`: as versões novas chegam sozinhas pelo aviso verde. Como é outro endereço, a lista começa vazia;
+> leve seus itens com o botão 💾 (veja [No celular Android](#no-celular-android)).
 
 ### Já baixou pelo ZIP? Mude para o `atualizar.bat` sem perder nada
 
@@ -149,8 +153,10 @@ Para mandar do celular para o computador, faça o contrário (no celular aparece
 
 ### Atualizar no celular
 
-Não precisa fazer nada: quando sai uma versão nova, ela é publicada sozinha e o app se atualiza na próxima vez
-que você abrir com internet (se não aparecer, feche e abra de novo). A versão aparece no rodapé.
+Quando sai uma versão nova, ela é publicada sozinha. Ao abrir o app com internet, aparece um aviso verde
+**"Versão nova disponível"**: toque em **Atualizar agora**. Seus itens continuam lá.
+
+Para conferir na hora, toque em **Procurar atualização**, no rodapé (ao lado do número da versão).
 
 ### Ligar a publicação (só uma vez, feito pelo dono do repositório)
 

@@ -36,7 +36,8 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // O app avisa quando há versão nova e a pessoa toca em "Atualizar agora" (src/app/atualizacao.ts).
+      registerType: 'prompt',
       workbox: {
         // Guarda também os leitores de nota (foto e PDF), para funcionar offline (~7 MB).
         globPatterns: ['**/*.{js,mjs,css,html,svg,png,webmanifest}', 'tesseract/*.gz'],

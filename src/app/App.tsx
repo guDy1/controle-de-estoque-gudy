@@ -7,6 +7,7 @@ import { FormularioAdicionar } from '../modules/itens/FormularioAdicionar';
 import { useAtalho } from '../shared/hooks/useAtalho';
 import { campo } from '../shared/ui/estilos';
 import { useAviso } from '../shared/ui/useAviso';
+import { atualizarAgora, procurarAtualizacao, useAtualizacao } from './atualizacao';
 import { useEstado } from './contexto';
 import { SECOES } from './secoes';
 import { useTema } from './tema';
@@ -21,6 +22,13 @@ export function App() {
   const [importando, setImportando] = useState(false);
   const [copiando, setCopiando] = useState(false);
   const refBusca = useRef<HTMLInputElement>(null);
+  const atualizacao = useAtualizacao();
+
+  async function procurar() {
+    if (await procurarAtualizacao()) return;
+    const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    mostrar(local ? 'Sem versão nova. No computador, rode o atualizar.bat para baixar a mais nova.' : 'Você já está na versão mais nova.');
+  }
 
   useAtalho('f', () => {
     refBusca.current?.focus();
@@ -121,8 +129,31 @@ export function App() {
       <ImportarNota aberto={importando} onFechar={() => setImportando(false)} onAviso={mostrar} />
       <CopiaSeguranca aberto={copiando} onFechar={() => setCopiando(false)} onAviso={mostrar} />
       <footer className="mx-auto max-w-7xl px-4 pt-2 pb-20 text-center text-xs text-slate-400 dark:text-slate-500">
-        Estoque da Casa · versão {__VERSAO__}
+        Estoque da Casa · versão {__VERSAO__} ·{' '}
+        <button
+          type="button"
+          onClick={() => void procurar()}
+          disabled={atualizacao === 'procurando'}
+          className="underline hover:text-emerald-600 disabled:no-underline"
+        >
+          {atualizacao === 'procurando' ? 'Procurando…' : 'Procurar atualização'}
+        </button>
       </footer>
+
+      {atualizacao === 'disponivel' && (
+        <div role="status" className="fixed inset-x-0 bottom-16 z-40 flex justify-center px-4">
+          <div className="flex flex-wrap items-center justify-center gap-3 rounded-xl bg-emerald-600 px-4 py-3 text-sm text-white shadow-lg">
+            <span>✨ Versão nova disponível.</span>
+            <button
+              type="button"
+              onClick={() => void atualizarAgora()}
+              className="rounded-lg bg-white px-3 py-1.5 font-semibold text-emerald-700 hover:bg-emerald-50"
+            >
+              Atualizar agora
+            </button>
+          </div>
+        </div>
+      )}
 
       <EditarItem item={editando} onFechar={() => setEditando(null)} onAviso={mostrar} />
 
