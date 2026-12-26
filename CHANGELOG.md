@@ -9,6 +9,12 @@ Como os números funcionam (versão `MAIOR.MENOR.CORREÇÃO`):
 - **MENOR** (ex.: 1.2.0 → 1.3.0): funcionalidade nova.
 - **MAIOR** (ex.: 1.2.0 → 2.0.0): mudança grande, que muda o jeito de usar o app.
 
+## 1.5.1 — 18/12/2026
+
+### Corrigido
+- Ao abrir o app no endereço novo (<https://gudy1.github.io/controle-de-estoque-gudy/>) a lista aparecia vazia e parecia que os itens tinham sido apagados. **Nada foi apagado**: cada endereço e cada aparelho guarda a sua própria lista, e os itens antigos continuam em `localhost:4173`. Agora, quando a lista está vazia, o app mostra um aviso explicando isso e um botão para abrir a cópia de segurança (💾) e trazer os itens.
+- O app pede ao navegador para guardar os dados de forma permanente, para o navegador não apagar a lista sozinho quando o disco fica cheio.
+
 ## 1.5.0 — 18/12/2026
 
 ### Adicionado

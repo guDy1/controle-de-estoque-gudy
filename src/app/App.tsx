@@ -106,6 +106,22 @@ export function App() {
         ))}
       </nav>
 
+      {estado.carregado && estado.itens.length === 0 && (
+        <aside className="mx-auto mt-3 max-w-7xl px-4">
+          <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
+            <p className="font-semibold">A lista está vazia neste endereço ({location.host}).</p>
+            <p className="mt-1">
+              Cada endereço e cada aparelho guarda a sua própria lista: seus itens <strong>não foram apagados</strong>. Se você já tinha
+              itens em outro lugar (por exemplo no computador, em <code>localhost:4173</code>), abra lá, toque em <strong>💾 → Baixar cópia</strong> e
+              depois, aqui, em <strong>💾 → Abrir arquivo de cópia</strong>.
+            </p>
+            <button type="button" onClick={() => setCopiando(true)} className="mt-3 rounded-lg bg-amber-600 px-3 py-2 font-medium text-white hover:bg-amber-700">
+              💾 Abrir cópia de segurança
+            </button>
+          </div>
+        </aside>
+      )}
+
       <main className="mx-auto grid max-w-7xl gap-6 px-4 py-4 lg:grid-cols-2">
         {!estado.carregado ? (
           <p className="text-sm text-slate-500">Carregando…</p>

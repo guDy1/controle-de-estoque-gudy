@@ -107,6 +107,10 @@ pelo menu Iniciar. O `atualizar.bat` só é preciso para pegar uma versão nova.
 2. Feche a janela preta.
 3. Abra o app instalado. Aparece o aviso verde **"Versão nova disponível"**: clique em **Atualizar agora**. Seus itens continuam lá.
 
+> **Importante:** cada endereço tem a sua própria lista. `localhost:4173` (o do `atualizar.bat`) e
+> `gudy1.github.io/...` (o da internet) são endereços diferentes, então abrir um não mostra os itens do outro.
+> Os itens não somem: eles continuam no endereço onde foram cadastrados. Para passar de um para o outro, use o botão 💾.
+>
 > Dica: o computador também pode usar o endereço da internet (<https://gudy1.github.io/controle-de-estoque-gudy/>), igual ao celular.
 > Aí não precisa mais do `atualizar.bat`: as versões novas chegam sozinhas pelo aviso verde. Como é outro endereço, a lista começa vazia;
 > leve seus itens com o botão 💾 (veja [No celular Android](#no-celular-android)).

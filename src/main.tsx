@@ -18,3 +18,6 @@ createRoot(document.getElementById('root')!).render(
 );
 
 iniciarAtualizacao();
+
+// Pede ao navegador para nunca apagar os dados sozinho (ex.: quando o disco fica cheio).
+void navigator.storage?.persist?.().catch(() => {});
