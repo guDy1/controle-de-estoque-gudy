@@ -9,4 +9,6 @@
   4. Depois do merge, a tag `vX.Y.Z` e a release no GitHub (com o texto do CHANGELOG) são criadas pelo dono do repositório: Releases → Draft a new release.
 - A versão aparece no rodapé do app (vem do `package.json` via `__VERSAO__` no `vite.config.ts`).
 - Rode `npm test` e `npm run build` antes de abrir o pull request.
-- Os dados ficam no navegador (IndexedDB). Ao mudar o formato, aumente a versão do banco em `src/data/indexeddb.ts` com uma migração que não apague os dados, e teste a migração.
+- Os dados ficam no navegador (IndexedDB) e, com a sincronização ligada, no arquivo `estoque.json` do repositório privado `estoque-da-casa-dados` do usuário (`src/sync`). Nunca ponha dados ou chaves neste repositório, que é público.
+- Mudou o formato de `Item`? Atualize também `src/domain/sincronia.ts` (comparação dos campos).
+- Ao mudar o formato no navegador, aumente a versão do banco em `src/data/indexeddb.ts` com uma migração que não apague os dados, e teste a migração.

@@ -4,8 +4,8 @@ import { RepositorioMemoria } from './memoria';
 
 /**
  * Ponto único onde o app escolhe o armazenamento.
- * Para adicionar criptografia ou sincronização no futuro, basta
- * criar outra classe que implemente Repositorio e trocá-la aqui.
+ * Para adicionar criptografia no futuro, basta criar outra classe que
+ * implemente Repositorio e trocá-la aqui. A sincronização fica em src/sync.
  */
 export function criarRepositorio(): Repositorio {
   if (typeof indexedDB === 'undefined') {

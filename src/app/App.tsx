@@ -1,14 +1,16 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Item } from '../domain/tipos';
 import { EditarItem } from '../modules/itens/EditarItem';
 import { CopiaSeguranca } from '../modules/backup/CopiaSeguranca';
 import { ImportarNota } from '../modules/importar/ImportarNota';
 import { FormularioAdicionar } from '../modules/itens/FormularioAdicionar';
+import { Sincronizar, textoSituacao } from '../modules/sincronizar/Sincronizar';
+import { chaveDoLink } from '../sync/link';
 import { useAtalho } from '../shared/hooks/useAtalho';
 import { campo } from '../shared/ui/estilos';
 import { useAviso } from '../shared/ui/useAviso';
 import { atualizarAgora, procurarAtualizacao, useAtualizacao } from './atualizacao';
-import { useEstado } from './contexto';
+import { useEstado, useEstadoSync } from './contexto';
 import { SECOES } from './secoes';
 import { useTema } from './tema';
 
@@ -21,8 +23,25 @@ export function App() {
   const [abaAtiva, setAbaAtiva] = useState(SECOES[0].id);
   const [importando, setImportando] = useState(false);
   const [copiando, setCopiando] = useState(false);
+  const [sincronizando, setSincronizando] = useState(false);
+  const [chaveRecebida, setChaveRecebida] = useState<string | null>(null);
+  const sync = useEstadoSync();
   const refBusca = useRef<HTMLInputElement>(null);
   const atualizacao = useAtualizacao();
+
+  // Celular que abriu o link do QR code: tira a chave do endereço e pede confirmação.
+  useEffect(() => {
+    const conferir = () => {
+      const chave = chaveDoLink(location.hash);
+      if (!chave) return;
+      history.replaceState(null, '', location.pathname + location.search);
+      setChaveRecebida(chave);
+      setSincronizando(true);
+    };
+    conferir();
+    window.addEventListener('hashchange', conferir);
+    return () => window.removeEventListener('hashchange', conferir);
+  }, []);
 
   async function procurar() {
     if (await procurarAtualizacao()) return;
@@ -41,7 +60,7 @@ export function App() {
         <div className="mx-auto max-w-7xl space-y-3 px-4 py-3">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" className="h-8 w-8" />
-            <h1 className="min-w-0 flex-1 basis-0 truncate text-lg font-bold whitespace-nowrap sm:flex-none sm:basis-auto">Estoque da Casa</h1>
+            <h1 className="sr-only text-lg font-bold whitespace-nowrap sm:not-sr-only">Estoque da Casa</h1>
             <div className="relative order-last w-full sm:order-none sm:ml-auto sm:max-w-xs">
               <input
                 ref={refBusca}
@@ -68,9 +87,26 @@ export function App() {
             </button>
             <button
               type="button"
+              onClick={() => setSincronizando(true)}
+              aria-label={`Sincronizar PC e celular. ${textoSituacao(sync)}`}
+              title={textoSituacao(sync)}
+              className="relative shrink-0 rounded-lg p-2 text-xl leading-none hover:bg-slate-100 dark:hover:bg-slate-800"
+            >
+              <span aria-hidden="true">🔄</span>
+              {sync.situacao !== 'desligada' && (
+                <span
+                  aria-hidden="true"
+                  className={`absolute right-1 bottom-1 h-3 w-3 rounded-full border-2 border-white dark:border-slate-900 ${
+                    sync.situacao === 'erro' ? 'bg-red-600' : sync.situacao === 'em_dia' ? 'bg-emerald-500' : 'bg-amber-500'
+                  }`}
+                />
+              )}
+            </button>
+            <button
+              type="button"
               onClick={() => setCopiando(true)}
               aria-label="Cópia de segurança"
-              title="Cópia de segurança: levar a lista para outro aparelho"
+              title="Cópia de segurança: guardar a lista num arquivo"
               className="shrink-0 rounded-lg p-2 text-xl leading-none hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               <span aria-hidden="true">💾</span>
@@ -106,17 +142,17 @@ export function App() {
         ))}
       </nav>
 
-      {estado.carregado && estado.itens.length === 0 && (
+      {estado.carregado && estado.itens.length === 0 && sync.situacao === 'desligada' && (
         <aside className="mx-auto mt-3 max-w-7xl px-4">
           <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
             <p className="font-semibold">A lista está vazia neste endereço ({location.host}).</p>
             <p className="mt-1">
-              Cada endereço e cada aparelho guarda a sua própria lista: seus itens <strong>não foram apagados</strong>. Se você já tinha
-              itens em outro lugar (por exemplo no computador, em <code>localhost:4173</code>), abra lá, toque em <strong>💾 → Baixar cópia</strong> e
-              depois, aqui, em <strong>💾 → Abrir arquivo de cópia</strong>.
+              Se você já tinha itens em outro lugar (por exemplo no computador, em <code>localhost:4173</code>), eles{' '}
+              <strong>não foram apagados</strong>. Ligue a sincronização primeiro lá, onde estão os itens, e depois aqui: as listas se juntam e
+              ficam sempre iguais.
             </p>
-            <button type="button" onClick={() => setCopiando(true)} className="mt-3 rounded-lg bg-amber-600 px-3 py-2 font-medium text-white hover:bg-amber-700">
-              💾 Abrir cópia de segurança
+            <button type="button" onClick={() => setSincronizando(true)} className="mt-3 rounded-lg bg-amber-600 px-3 py-2 font-medium text-white hover:bg-amber-700">
+              🔄 Sincronizar
             </button>
           </div>
         </aside>
@@ -124,7 +160,7 @@ export function App() {
 
       <main className="mx-auto grid max-w-7xl gap-6 px-4 py-4 lg:grid-cols-2">
         {!estado.carregado ? (
-          <p className="text-sm text-slate-500">Carregando…</p>
+          <p className="text-sm text-slate-500">Carregando… Se demorar, feche as outras janelas do app.</p>
         ) : (
           SECOES.map(({ id, titulo, Componente, contador }) => (
             <section key={id} aria-labelledby={`titulo-${id}`} className={`min-w-0 ${abaAtiva === id ? '' : 'hidden lg:block'}`}>
@@ -144,6 +180,15 @@ export function App() {
 
       <ImportarNota aberto={importando} onFechar={() => setImportando(false)} onAviso={mostrar} />
       <CopiaSeguranca aberto={copiando} onFechar={() => setCopiando(false)} onAviso={mostrar} />
+      <Sincronizar
+        aberto={sincronizando}
+        chaveRecebida={chaveRecebida}
+        onFechar={() => {
+          setSincronizando(false);
+          setChaveRecebida(null);
+        }}
+        onAviso={mostrar}
+      />
       <footer className="mx-auto max-w-7xl px-4 pt-2 pb-20 text-center text-xs text-slate-400 dark:text-slate-500">
         Estoque da Casa · versão {__VERSAO__} ·{' '}
         <button

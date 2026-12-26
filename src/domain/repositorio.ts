@@ -1,4 +1,13 @@
-import type { Categoria, Item } from './tipos';
+import type { Categoria, Exclusao, Item } from './tipos';
+
+/** Mudanças vindas de outro aparelho, gravadas todas juntas (ou nenhuma). */
+export interface Mudancas {
+  salvarItens: Item[];
+  excluirItens: string[];
+  salvarCategorias: Categoria[];
+  excluirCategorias: string[];
+  salvarExclusoes: Exclusao[];
+}
 
 /**
  * Contrato da camada de dados. O app só conversa com esta interface,
@@ -8,7 +17,10 @@ import type { Categoria, Item } from './tipos';
 export interface Repositorio {
   listarItens(): Promise<Item[]>;
   salvarItens(itens: Item[]): Promise<void>;
-  excluirItem(id: string): Promise<void>;
+  /** Apaga o item e guarda a marca de exclusão. */
+  excluirItem(id: string, em: number): Promise<void>;
+  listarExclusoes(): Promise<Exclusao[]>;
   listarCategorias(): Promise<Categoria[]>;
   salvarCategoria(categoria: Categoria): Promise<void>;
+  aplicar(mudancas: Mudancas): Promise<void>;
 }

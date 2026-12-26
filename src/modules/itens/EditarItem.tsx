@@ -41,7 +41,11 @@ function Formulario({ item, onFechar, onAviso }: { item: Item; onFechar: () => v
   }
 
   async function excluir() {
-    await estoque.excluir(item.id);
+    try {
+      await estoque.excluir(item.id);
+    } catch {
+      // Já tinha sido excluído pelo outro aparelho: o resultado é o mesmo.
+    }
     onAviso(`"${item.nome}" excluído.`);
     onFechar();
   }
