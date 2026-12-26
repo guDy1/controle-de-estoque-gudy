@@ -24,13 +24,14 @@ Outras coisas que dá para fazer:
   - PDF: use o arquivo que o mercado mandou por e-mail ou que você baixou do site da nota. Se o PDF for uma nota escaneada (só imagem), o app lê como se fosse uma foto.
   - Dica para colar o texto: aponte a câmera do celular para o QR code da nota. Abre a página da nota no site da Fazenda; copie a lista de itens e cole no app.
   - A leitura da foto não é perfeita (nota amassada, apagada ou com pouca luz atrapalha). Por isso existe a tela de conferência.
-- **Cópia de segurança** (botão 💾 no topo): salva toda a lista num arquivo e abre esse arquivo em outro aparelho. Serve para levar a lista do computador para o celular (ou o contrário) e para guardar uma cópia. Nada é apagado ao abrir a cópia: os itens se juntam aos que já estão no aparelho, e se o mesmo item estiver nos dois fica a alteração mais recente.
+- **Sincronizar** (botão 🔄 no topo): deixa a mesma lista no computador e no celular (veja [Sincronizar PC e celular](#sincronizar-pc-e-celular)).
+- **Cópia de segurança** (botão 💾 no topo): salva toda a lista num arquivo, para guardar ou abrir em outro aparelho. Nada é apagado ao abrir a cópia: os itens se juntam aos que já estão no aparelho, e se o mesmo item estiver nos dois fica a alteração mais recente.
 - Trocar entre tema claro e escuro no botão 🌙/☀️.
 
 **Atalhos de teclado:** `Enter` adiciona o item, `Ctrl+F` vai para a busca, `Esc` limpa a busca.
 
-> Os dados ficam guardados **só no aparelho, dentro do navegador** (o computador tem a lista dele e o celular tem a dele; use o botão 💾 para passar de um para o outro). Se você limpar os
-> dados de navegação do site, a lista é apagada. A foto da nota é usada só para ler os itens e não fica guardada.
+> Os dados ficam guardados **no aparelho, dentro do navegador**. Se você ligar a sincronização (🔄), ficam também num repositório privado
+> da sua conta do GitHub. Sem a sincronização, limpar os dados de navegação do site apaga a lista. A foto da nota é usada só para ler os itens e não fica guardada.
 
 ---
 
@@ -109,11 +110,11 @@ pelo menu Iniciar. O `atualizar.bat` só é preciso para pegar uma versão nova.
 
 > **Importante:** cada endereço tem a sua própria lista. `localhost:4173` (o do `atualizar.bat`) e
 > `gudy1.github.io/...` (o da internet) são endereços diferentes, então abrir um não mostra os itens do outro.
-> Os itens não somem: eles continuam no endereço onde foram cadastrados. Para passar de um para o outro, use o botão 💾.
+> Os itens não somem: eles continuam no endereço onde foram cadastrados. Para os dois ficarem iguais, ligue a sincronização (🔄) em cada um.
 >
 > Dica: o computador também pode usar o endereço da internet (<https://gudy1.github.io/controle-de-estoque-gudy/>), igual ao celular.
 > Aí não precisa mais do `atualizar.bat`: as versões novas chegam sozinhas pelo aviso verde. Como é outro endereço, a lista começa vazia;
-> leve seus itens com o botão 💾 (veja [No celular Android](#no-celular-android)).
+> ligue a sincronização nos dois endereços (veja [Sincronizar PC e celular](#sincronizar-pc-e-celular)).
 
 ### Já baixou pelo ZIP? Mude para o `atualizar.bat` sem perder nada
 
@@ -142,19 +143,6 @@ O app fica publicado em **<https://gudy1.github.io/controle-de-estoque-gudy/>**.
    (Em alguns celulares aparece direto um aviso "Instalar app" na parte de baixo.)
 3. O ícone **Estoque** aparece na tela inicial. A partir daí é só tocar nele: abre em tela cheia e **funciona até sem internet** (no mercado, por exemplo).
 
-### Levar a lista do computador para o celular
-
-O celular começa com a lista vazia, porque cada aparelho guarda a sua. Para copiar:
-
-1. **No computador:** abra o app, toque em **💾** e depois em **Baixar cópia**. Um arquivo `estoque-da-casa-AAAA-MM-DD.json` vai para a pasta **Downloads**.
-2. Mande esse arquivo para você mesmo: pelo **WhatsApp** (conversa com você mesmo), por **e-mail** ou pelo **Google Drive**.
-3. **No celular:** baixe o arquivo, abra o app, toque em **💾 → Abrir arquivo de cópia** e escolha o arquivo.
-
-Para mandar do celular para o computador, faça o contrário (no celular aparece também o botão **📤 Enviar cópia**, que já abre o WhatsApp, o e-mail etc.).
-
-> As duas listas não se atualizam sozinhas uma com a outra. Uma boa forma de usar: escolha um aparelho
-> principal (por exemplo, o celular, que vai com você ao mercado) e use a cópia quando quiser passar a lista para o outro.
-
 ### Atualizar no celular
 
 Quando sai uma versão nova, ela é publicada sozinha. Ao abrir o app com internet, aparece um aviso verde
@@ -165,12 +153,44 @@ Para conferir na hora, toque em **Procurar atualização**, no rodapé (ao lado 
 ### Ligar a publicação (só uma vez, feito pelo dono do repositório)
 
 1. No GitHub, abra o repositório → **Settings** → role até o fim → **Danger Zone** → **Change visibility** → **Make public**.
-   Só o código do app fica visível. **Seus itens não estão no GitHub**: eles ficam só nos seus aparelhos.
+   Só o código do app fica visível. **Seus itens não ficam neste repositório**: eles ficam nos seus aparelhos e, com a sincronização ligada, num repositório privado separado.
 2. Ainda em **Settings**, clique em **Pages** (menu da esquerda). Em **Source**, escolha **GitHub Actions**.
 3. Clique na aba **Actions** → **Publicar no GitHub Pages** → **Run workflow** → **Run workflow** (botão verde).
    Em uns 2 minutos aparece um ✅ e o endereço passa a funcionar.
 
 Depois disso, toda mudança que entra no `main` é publicada sozinha.
+
+---
+
+## Sincronizar PC e celular
+
+A lista fica num repositório **privado** da sua conta do GitHub, e todos os aparelhos usam a mesma. É de graça e só precisa configurar uma vez.
+
+### No computador
+
+1. Abra o app onde estão os seus itens e confira no rodapé se a versão é **1.6.0 ou mais nova** (se não for, rode o `atualizar.bat`).
+2. Clique em **🔄**, no topo.
+3. Em **1. Crie o espaço da lista**, clique em **Abrir o GitHub**. Confira que está marcado **Private** e clique em **Create repository**. Volte para o app.
+4. Em **2. Crie a chave**, clique em **Criar a chave**. Na página que abre:
+   - em **Repository access**, marque **Only select repositories** e escolha **estoque-da-casa-dados**;
+   - vá até o fim da página, clique em **Generate token** e confirme;
+   - copie o código que aparece (começa com `github_pat_`).
+5. Volte para o app, cole o código em **3. Cole a chave aqui** e clique em **Ligar**.
+
+### No celular
+
+1. Abra o app e confira no rodapé se a versão é **1.6.0 ou mais nova**. Se não for, toque em **Procurar atualização** e em **Atualizar agora**.
+2. No computador, clique em **🔄 → Mostrar QR code**.
+3. Aponte a câmera do celular para o código, abra o link e toque em **Ligar este aparelho**.
+
+### Bom saber
+
+- As mudanças chegam ao outro aparelho em até uns 30 segundos, com o app aberto e internet. Sem internet, o app funciona e sincroniza depois.
+- Ao ligar, as listas se juntam. Uma lista vazia nunca apaga a outra. Se o mesmo item foi mudado nos dois, fica a alteração mais recente.
+- A bolinha no 🔄 mostra a situação: verde (em dia), amarela (sem conexão, tenta sozinho) e vermelha (clique para ver o que fazer).
+- **A chave e o QR code dão acesso à sua lista: não compartilhe.** Se perder o celular, apague a chave em
+  <https://github.com/settings/personal-access-tokens> e crie outra.
+- Cada mudança fica no histórico do repositório `estoque-da-casa-dados`, que também serve de cópia de segurança.
 
 ---
 
@@ -203,6 +223,7 @@ src/
   app/        App, layout, tema e registro de seções (secoes.ts)
   domain/     tipos, regras puras e casos de uso (com testes)
   data/       armazenamento: IndexedDB e versão em memória
+  sync/       sincronização pelo GitHub (repositório privado de dados)
   modules/
     estoque/  tela Estoque
     compras/  tela Lista de compras
@@ -212,7 +233,8 @@ src/
 ```
 
 - **Nova seção** (ex.: Histórico): crie uma pasta em `src/modules/` e registre o componente em `src/app/secoes.ts`. No computador ela aparece como mais uma coluna e no celular como mais uma aba.
-- **Camada de dados isolada:** as telas e regras só usam a interface `Repositorio` (`src/domain/repositorio.ts`). Para criptografar ou sincronizar no futuro, crie outra implementação e troque em `src/data/index.ts`.
+- **Camada de dados isolada:** as telas e regras só usam a interface `Repositorio` (`src/domain/repositorio.ts`). Para criptografar no futuro, crie outra implementação e troque em `src/data/index.ts`.
+- **Sincronização:** as regras para juntar listas ficam em `src/domain/sincronia.ts` (puras, com testes). `src/sync/` lê e grava o arquivo `estoque.json` pela API do GitHub. A chave fica no `localStorage` de cada aparelho.
 - **Segurança:** todo texto digitado é exibido como texto pelo React. O código não usa `dangerouslySetInnerHTML`. A foto da nota é lida na memória e não é salva.
 
 ### Publicação no GitHub Pages

@@ -6,12 +6,15 @@ import { EstoqueProvider } from './app/contexto';
 import { criarRepositorio } from './data';
 import { Estoque } from './domain/estoque';
 import './index.css';
+import { Sincronizador } from './sync/sincronizador';
 
 const estoque = new Estoque(criarRepositorio());
+const sincronizador = new Sincronizador(estoque);
+sincronizador.iniciar();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <EstoqueProvider estoque={estoque}>
+    <EstoqueProvider estoque={estoque} sincronizador={sincronizador}>
       <App />
     </EstoqueProvider>
   </StrictMode>,

@@ -26,6 +26,12 @@ export interface Categoria {
   padrao: boolean;
 }
 
+/** Marca de que um item foi excluído, para a exclusão chegar aos outros aparelhos. */
+export interface Exclusao {
+  id: string;
+  em: number;
+}
+
 export const CATEGORIAS_PADRAO: Categoria[] = [
   { id: 'alimentos', nome: 'Alimentos', padrao: true },
   { id: 'limpeza', nome: 'Limpeza', padrao: true },

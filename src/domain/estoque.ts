@@ -14,12 +14,14 @@ import {
 import { gerarBackup, mesclarBackup, type Backup } from './backup';
 import { aplicarImportacao, type LinhaImportacao } from './importacao';
 import type { Repositorio } from './repositorio';
-import type { Categoria, Item } from './tipos';
+import { diferencas, mesclarDocumentos, type Documento } from './sincronia';
+import type { Categoria, Exclusao, Item } from './tipos';
 
 export interface Estado {
   carregado: boolean;
   itens: Item[];
   categorias: Categoria[];
+  exclusoes: Exclusao[];
 }
 
 export type ResultadoAdicionar =
@@ -37,14 +39,25 @@ interface Opcoes {
  * e grava no repositório. As telas leem o estado via subscribe/getEstado.
  */
 export class Estoque {
-  private estado: Estado = { carregado: false, itens: [], categorias: [] };
+  private estado: Estado = { carregado: false, itens: [], categorias: [], exclusoes: [] };
   private ouvintes = new Set<() => void>();
   private gerarId: () => string;
-  private agora: () => number;
+  private relogio: () => number;
 
   constructor(private repo: Repositorio, opcoes: Opcoes = {}) {
     this.gerarId = opcoes.gerarId ?? (() => crypto.randomUUID());
-    this.agora = opcoes.agora ?? (() => Date.now());
+    this.relogio = opcoes.agora ?? (() => Date.now());
+  }
+
+  /**
+   * Hora da alteração, sempre depois de tudo o que este aparelho já viu. Assim, se o
+   * relógio do celular ou do PC estiver atrasado, a alteração nova ainda vale.
+   */
+  private agora(): number {
+    let ultima = 0;
+    for (const i of this.estado.itens) ultima = Math.max(ultima, i.atualizadoEm);
+    for (const e of this.estado.exclusoes) ultima = Math.max(ultima, e.em);
+    return Math.max(this.relogio(), ultima + 1);
   }
 
   subscribe = (fn: () => void) => {
@@ -75,8 +88,12 @@ export class Estoque {
   }
 
   async carregar() {
-    const [itens, categorias] = await Promise.all([this.repo.listarItens(), this.repo.listarCategorias()]);
-    this.definir({ carregado: true, itens, categorias });
+    const [itens, categorias, exclusoes] = await Promise.all([
+      this.repo.listarItens(),
+      this.repo.listarCategorias(),
+      this.repo.listarExclusoes(),
+    ]);
+    this.definir({ carregado: true, itens, categorias, exclusoes });
   }
 
   async adicionar(dados: DadosNovoItem): Promise<ResultadoAdicionar> {
@@ -110,8 +127,12 @@ export class Estoque {
 
   async excluir(id: string) {
     this.buscar(id);
-    this.definir({ itens: this.estado.itens.filter((i) => i.id !== id) });
-    await this.repo.excluirItem(id);
+    const em = this.agora();
+    this.definir({
+      itens: this.estado.itens.filter((i) => i.id !== id),
+      exclusoes: [...this.estado.exclusoes.filter((e) => e.id !== id), { id, em }],
+    });
+    await this.repo.excluirItem(id, em);
   }
 
   async acabou(id: string) {
@@ -149,17 +170,39 @@ export class Estoque {
 
   /** Junta uma cópia de segurança com os dados deste aparelho. Retorna quantos itens mudaram. */
   async restaurarBackup(backup: Backup): Promise<number> {
-    const { salvar, excluir, categoriasNovas } = mesclarBackup(this.estado.itens, this.estado.categorias, backup);
+    const { salvar: vindos, excluir, categoriasNovas } = mesclarBackup(this.estado.itens, this.estado.categorias, backup);
+    const agora = this.agora();
+    // Item que tinha sido excluído e a pessoa trouxe de volta: vale como alteração de agora,
+    // senão a próxima sincronização o apagaria outra vez.
+    const excluidos = new Set(this.estado.exclusoes.map((e) => e.id));
+    const salvar = vindos.map((i) => (excluidos.has(i.id) ? { ...i, atualizadoEm: agora } : i));
     for (const c of categoriasNovas) await this.repo.salvarCategoria(c);
-    for (const id of excluir) await this.repo.excluirItem(id);
+    for (const id of excluir) await this.repo.excluirItem(id, agora);
     if (categoriasNovas.length || excluir.length) {
       this.definir({
         categorias: [...this.estado.categorias, ...categoriasNovas],
         itens: this.estado.itens.filter((i) => !excluir.includes(i.id)),
+        exclusoes: [...this.estado.exclusoes.filter((e) => !excluir.includes(e.id)), ...excluir.map((id) => ({ id, em: agora }))],
       });
     }
     await this.gravar(salvar);
     return salvar.length;
+  }
+
+  /**
+   * Junta a lista deste aparelho com a que veio da nuvem (null = ainda não há nada lá)
+   * e devolve o resultado, que é o que deve ficar na nuvem.
+   */
+  async sincronizarCom(remoto: Documento | null): Promise<Documento> {
+    const { itens, categorias, exclusoes } = this.estado;
+    const local: Documento = { itens, categorias, exclusoes };
+    const final = mesclarDocumentos(local, remoto ?? { itens: [], categorias: [], exclusoes: [] });
+    const mudancas = diferencas(local, final);
+    if (Object.values(mudancas).some((m) => m.length > 0)) {
+      this.definir(final);
+      await this.repo.aplicar(mudancas);
+    }
+    return final;
   }
 
   async novaCategoria(nome: string): Promise<Categoria> {

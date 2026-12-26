@@ -59,8 +59,8 @@ export function CopiaSeguranca({ aberto, onFechar, onAviso }: { aberto: boolean;
     <Modal aberto={aberto} titulo="Cópia de segurança" onFechar={onFechar}>
       <div className="space-y-5 text-sm">
         <p className="text-slate-600 dark:text-slate-300">
-          Cada aparelho (computador ou celular) guarda a sua própria lista. Use a cópia para levar a lista de um para o outro, ou para não
-          perder nada se limpar o navegador.
+          Guarda a lista inteira num arquivo, para não perder nada se limpar o navegador. Para o computador e o celular ficarem sempre iguais, use o
+          botão 🔄 Sincronizar.
         </p>
 
         <div className="space-y-2">

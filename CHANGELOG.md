@@ -9,6 +9,20 @@ Como os números funcionam (versão `MAIOR.MENOR.CORREÇÃO`):
 - **MENOR** (ex.: 1.2.0 → 1.3.0): funcionalidade nova.
 - **MAIOR** (ex.: 1.2.0 → 2.0.0): mudança grande, que muda o jeito de usar o app.
 
+## 1.6.0 — 26/12/2026
+
+### Adicionado
+- **Sincronização entre PC e celular** (botão 🔄 no topo): os aparelhos usam a mesma lista. O que você muda em um aparece no outro em até uns 30 segundos, com o app aberto e internet. Sem internet o app continua funcionando e sincroniza sozinho depois. O passo a passo está no README, na parte "Sincronizar PC e celular".
+  - A lista fica num repositório **privado** da sua própria conta do GitHub. Não precisa criar conta em outro serviço, e nada fica visível no site nem no código do app.
+  - O celular entra lendo um QR code mostrado no computador.
+  - Ao ligar, as listas **se juntam**: uma lista vazia nunca apaga a outra. Se o mesmo item estiver nos dois, fica a alteração mais recente.
+- Item excluído em um aparelho também some no outro.
+
+### Mudado
+- O aviso de lista vazia agora leva para a sincronização.
+- A cópia de segurança (💾) continua no app, para guardar a lista num arquivo.
+- No celular, o topo mostra só o ícone do app, para caber o botão novo.
+
 ## 1.5.1 — 18/12/2026
 
 ### Corrigido
